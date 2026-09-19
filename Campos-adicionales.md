@@ -9,7 +9,7 @@ Todos los campos comparten, en su definición:
 | Atributo | Valor |
 |---|---|
 | Posición | A partir de 1000, en el orden en que se enumeran más abajo |
-| Permiso | `($user->rights->verifactu->manage || $user->admin)` |
+| Permiso | `($user->rights->verifactu->manage \|\| $user->admin)` |
 | Siempre editable | Sí (`alwayseditable = 1`) |
 | Fichero de idioma | `verifactu@verifactu` |
 | Condición de activación | `$conf->verifactu->enabled` |
@@ -73,12 +73,12 @@ Salvo excepciones, el estado es un fragmento HTML con esta forma, donde el texto
 | No Enviada | `VERIFACTU_STATUS_NOT_SEND` | `badge-status8` | `billCreate()`; `init()` para facturas previas | Al crear la factura |
 | Enviada | `VERIFACTU_STATUS_SEND` | `badge-status4` | `processInvoiceSendResponse()`, `execVERIFACTUCall()` (comprobación previa), `verificarEstadoFacturaAEAT()` | Alta o modificación aceptada; factura ya existente en la AEAT con los mismos importes |
 | Parcial | `VERIFACTU_STATUS_SEND_PARTIAL` | `badge-status1` | `processInvoiceSendResponse()` | `EstadoEnvio` = `ParcialmenteCorrecto` con todas las líneas aceptadas |
-| Error | `VERIFACTU_STATUS_ERROR` | `badge-status8` | `processInvoiceSendResponse()`, `execVERIFACTUCall()` (excepciones) | Rechazo de la AEAT, sin respuesta o excepción |
+| Error | `VERIFACTU_STATUS_ERROR` | `badge-status8` | `processInvoiceSendResponse()`, `execVERIFACTUCall()` (excepciones) | Rechazo de la AEAT, sin respuesta o excepción. Desde la 2.2.2 una excepción no pone esta insignia sobre una factura que ya tiene un registro aceptado (con huella): conserva su estado y solo se anota el error |
 | Pendiente | `VERIFACTU_STATUS_PENDING_SERVICE` | `badge-status1` | `handleInvoiceCreationOrSubsanation()`, `billValidate()` | Servicio no disponible (503); validación con envío directo desactivado |
 | Sin Conexión | `VERIFACTU_STATUS_NO_INTERNET` | `badge-status1` | `billValidate()` | Sin conexión a Internet al validar |
 | Enviada (Duplicada) | `VERIFACTU_STATUS_SENT_DUPLICATE` | `badge-status4` | `processInvoiceSendResponse()` | Error 3000 con importes coincidentes |
 | Duplicada (Importes diferentes) | `VERIFACTU_STATUS_DUPLICATE_DIFF` | `badge-status1` | `processInvoiceSendResponse()` | Error 3000 con importes distintos |
-| (texto de la clave `VERIFACTU_STATUS_ANULADA`) | `VERIFACTU_STATUS_ANULADA` | `badge-status6` | `processCancellationSuccess()`, `processCancellationError()` | Anulación aceptada o registro ya anulado en la AEAT |
+| Anulada | `VERIFACTU_STATUS_ANULADA` | `badge-status6` | `processCancellationSuccess()`, `processCancellationError()` | Anulación aceptada o registro ya anulado en la AEAT |
 | `Error` / `Incorrecto` / `Anulada` (texto plano, sin badge) | — | — | `processCancellationError()`, `processCancellationResponse()` | Anulación rechazada o sin respuesta |
 | Vacío | — | — | `verificarEstadoFacturaAEAT()` | Verificación: la factura no existe en la AEAT |
 
@@ -110,7 +110,7 @@ La cola de reintentos (`VerifactuUtils::getInvoicesWithConnectionErrors()`) sele
 | Validación con envío directo desactivado | `billValidate()` | `verifactu_estado`, `verifactu_error`, `verifactu_incidencia`, `verifactu_ultimafecha_modificacion` |
 | Alta o modificación aceptada | `processInvoiceSendResponse()` → `saveVerifactuSuccessData()` | `verifactu_estado`, `verifactu_csv_factura`, `verifactu_payload`, `verifactu_entorno`, `verifactu_modo`, `verifactu_ultima_salida`, `verifactu_ultimafecha_modificacion`, `verifactu_id_factura`, `verifactu_fecha_factura`, `verifactu_huella`, `verifactu_fecha_hora_generacion`; `verifactu_error` vacío |
 | Alta rechazada o sin respuesta | `processInvoiceSendResponse()` → `saveVerifactuErrorData()` | `verifactu_estado`, `verifactu_error`, `verifactu_ultima_salida`, `verifactu_ultimafecha_modificacion` |
-| Excepción durante el envío | `execVERIFACTUCall()` → `saveVerifactuErrorData()` | `verifactu_estado`, `verifactu_error`, `verifactu_ultima_salida`, `verifactu_ultimafecha_modificacion`; `verifactu_csv_factura` y `verifactu_huella` vaciados |
+| Excepción durante el envío | `execVERIFACTUCall()` → `buildVerifactuExceptionErrorData()` → `saveVerifactuErrorData()` | `verifactu_error`, `verifactu_ultima_salida`, `verifactu_ultimafecha_modificacion` y, solo si la factura no tiene huella, `verifactu_estado` (Error). `verifactu_csv_factura` y `verifactu_huella` no se tocan (hasta la 2.2.1 se vaciaban) |
 | Servicio no disponible | `handleInvoiceCreationOrSubsanation()` | `verifactu_estado`, `verifactu_error`, `verifactu_ultimafecha_modificacion`, `verifactu_incidencia` = S |
 | Error 3000 (duplicado) | `processInvoiceSendResponse()` | `verifactu_estado`, `verifactu_error`, `verifactu_ultimafecha_modificacion` y, si coincide, `verifactu_huella` |
 | Comprobación previa: ya existe | `execVERIFACTUCall()` → `saveVerifactuSuccessData()` | `verifactu_estado`, `verifactu_ultima_salida`, `verifactu_ultimafecha_modificacion`, `verifactu_huella` |
@@ -139,7 +139,7 @@ Algunas funciones asignan claves de `array_options` que no corresponden a ningú
 | `verifactu_clave_regimen` | `select` | Clave Régimen | vacío | 1 | Ídem para la clave de régimen |
 | `verifactu_calificacion_operacion` | `select` | Calificación Operación | vacío | 1 | Ídem para la calificación |
 | `verifactu_operacion_exenta` | `select` | Operación Exenta | vacío | 1 | Ídem para la exención |
-| `verifactu_factura_simplificada` | `boolean` | Clave `verifactu_SIMPLIFIED_INVOICE_CUSTOMER` (sin entrada en `langs/es_ES/verifactu.lang`) | vacío | 1 | Si está marcado, las facturas del cliente se guardan como F2 (o R5), no llevan destinatario y no se exige NIF, NIF-IVA ni dirección al validar |
+| `verifactu_factura_simplificada` | `boolean` | Cliente de factura simplificada (clave `verifactu_SIMPLIFIED_INVOICE_CUSTOMER`; hasta la 2.2.1 sin entrada en los ficheros de idioma, por lo que se veía la clave) | vacío | 1 | Si está marcado, las facturas del cliente se guardan como F2 (o R5), no llevan destinatario y no se exige NIF, NIF-IVA ni dirección al validar |
 
 Los cuatro campos fiscales del tercero tienen prioridad sobre las constantes globales `VERIFACTU_DEFAULT_*` en `billCreate()`; cuando se aplican, el módulo avisa con un mensaje. El NIF (`idprof1`) y el NIF-IVA (`tva_intra`) del tercero no son campos adicionales, pero el módulo impide cambiarlos cuando el cliente tiene facturas con CSV y huella (`companyModify()`); véase [[Restricciones sobre facturas enviadas|Restricciones-sobre-facturas-enviadas]].
 

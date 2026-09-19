@@ -24,7 +24,7 @@ Para los eventos de línea, el trigger carga la factura origen (`fetch_origin()`
 
 El texto previsto para el mensaje está en `langs/es_ES/verifactu.lang`: «La factura %s no puede modificarse (restricción VeriFactu)».
 
-> **Nota:** en la 2.2.1 el fichero de idioma define ese texto bajo la clave `VERIFACTU_INVOICE_CANNOT_BE_MODIFIED`, mientras que el trigger y el hook de botones solicitan `VERIFACTU_INVOICE_CAN_NOT_BE_MODIFIED`. Si el aviso aparece como clave sin traducir, esa es la causa; el bloqueo se aplica igualmente.
+> **Nota:** hasta la 2.2.1 el fichero de idioma definía ese texto bajo la clave `VERIFACTU_INVOICE_CANNOT_BE_MODIFIED`, mientras que el trigger y el hook de botones solicitan `VERIFACTU_INVOICE_CAN_NOT_BE_MODIFIED`, y el aviso aparecía como clave sin traducir (el bloqueo se aplicaba igualmente). Desde la 2.2.2 las dos grafías están definidas en los cinco idiomas.
 
 No existe un método para `BILL_MODIFY`: la edición de cabecera de una factura validada la restringe el propio núcleo de Dolibarr, y los botones de la ficha se deshabilitan como se describe a continuación.
 
@@ -75,7 +75,7 @@ Si el recuento es mayor que cero:
 
 El trigger **no devuelve error**: el resto de cambios del tercero (nombre, dirección, contacto…) se guardan con normalidad; solo el identificador fiscal vuelve a su valor anterior, y el aviso lo indica. El valor anterior se toma de `$object->oldcopy`, que la ficha del tercero rellena antes de guardar.
 
-Los textos previstos en el fichero de idioma son «**CIF/NIF** no actualizado. **%s** tiene **%s** facturas en VeriFactu.» y «**CIF Intra** no actualizado. **%s** tiene **%s** facturas en VeriFactu.» (claves `THIRD_PARTY_HAS_INVOICES_NIF_NOT_MODIFIED` y `THIRD_PARTY_HAS_INVOICES_VAT_INTRA_NOT_MODIFIED`; el código solicita las claves `SOCIETE_HAVE_INVOICES_NOT_*`, con la misma salvedad que en el caso anterior).
+Los textos previstos en el fichero de idioma son «**CIF/NIF** no actualizado. **%s** tiene **%s** facturas en VeriFactu.» y «**CIF Intra** no actualizado. **%s** tiene **%s** facturas en VeriFactu.» (claves `THIRD_PARTY_HAS_INVOICES_NIF_NOT_MODIFIED` y `THIRD_PARTY_HAS_INVOICES_VAT_INTRA_NOT_MODIFIED`; el código solicita las claves `SOCIETE_HAVE_INVOICES_NOT_*`, que desde la 2.2.2 son alias con el mismo texto; antes se mostraban sin traducir).
 
 Además, en las fichas de tercero (`thirdpartycard`, `thirdpartycomm`) el hook `doActions()` sustituye las etiquetas de los campos «CIF/NIF» y «CIF intra» por `ProfId1ESVerifactu` y `VATIntraVerifactu`, que incluyen una ayuda contextual; la del CIF/NIF advierte: «No modificable tras envío a VeriFactu».
 

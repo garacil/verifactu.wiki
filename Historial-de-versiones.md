@@ -6,6 +6,7 @@ Resumen de todas las versiones publicadas del módulo VeriFactu para Dolibarr, d
 
 | Versión | Fecha | Tipo | Etiqueta / release | Resumen |
 |---|---|---|---|---|
+| 2.2.2 | 2026-09-19 | Parche | [2.2.2](https://github.com/garacil/verifactu/releases/tag/2.2.2) | API REST protegida; la excepción ya no borra la huella; claves de idioma completas |
 | 2.2.1 | 2026-09-19 | Parche | [2.2.1](https://github.com/garacil/verifactu/releases/tag/2.2.1) | Error 500 en la página principal del módulo |
 | 2.2.0 | 2026-09-19 | Menor | [2.2.0](https://github.com/garacil/verifactu/releases/tag/2.2.0) | Anulación como primer registro; NIF único entre entidades; aviso de numeración compartida |
 | 2.1.0 | 2026-09-19 | Menor | [2.1.0](https://github.com/garacil/verifactu/releases/tag/2.1.0) | Cadena en PostgreSQL; bloqueo de la cadena; registro pendiente al validar; identidad sin recortes silenciosos |
@@ -16,7 +17,18 @@ Resumen de todas las versiones publicadas del módulo VeriFactu para Dolibarr, d
 | 1.0.2 | 2025-12-12 | Parche | [1.0.2](https://github.com/garacil/verifactu/releases/tag/1.0.2) | Declaración responsable configurable y exportación JSON |
 | 1.0.1 | 2025-12-06 | Parche | sin etiqueta | Gestión de errores en la validación masiva |
 
-Las fechas de la tabla son las del registro de cambios del README; las etiquetas 1.0.2, 1.0.3 y 1.1 se crearon el 2025-12-13, el 2025-12-20 y el 2026-03-06 respectivamente, y las cuatro de la serie 2.x el 2026-09-19.
+Las fechas de la tabla son las del registro de cambios del README; las etiquetas 1.0.2, 1.0.3 y 1.1 se crearon el 2025-12-13, el 2025-12-20 y el 2026-03-06 respectivamente, y las cinco de la serie 2.x el 2026-09-19.
+
+## v2.2.2 (2026-09-19)
+
+Correcciones propias del autor del módulo, Germán Luis Aracil Boned, detectadas al revisar el código fuente para redactar esta wiki.
+
+- **API REST protegida.** `class/api_verifactu.class.php` declaraba `@access public` en la clase y en sus tres métodos, así que `toProduction` y `toTest` cambiaban el entorno de la entidad sin clave de API. Ahora son `@access protected`, como la API del núcleo, y rechazan con 403 a quien no sea administrador antes de tocar la configuración. El hash de integridad sigue siendo público. La ruta correcta, `verifactuapi`, queda documentada en el README. En Dolibarr 17 la API del módulo no llega a ejecutarse por un fallo del núcleo, anterior e independiente (véase [[API REST|API-REST]]).
+- **Una excepción ya no borra la huella.** El `catch` de `execVERIFACTUCall()` vaciaba `verifactu_huella` y `verifactu_csv_factura` fuera cual fuera la operación fallida: una baja o una subsanación con excepción borraba el registro de un alta aceptada, rompía la cadena local y hacía desaparecer el QR. Ahora la huella y el CSV no se tocan, y una factura con registro aceptado conserva su estado (`buildVerifactuExceptionErrorData()`).
+- **Claves de idioma completas.** Se definen en los cinco idiomas las claves que el código pedía con otro nombre (`VERIFACTU_INVOICE_CAN_NOT_BE_*`, `VERIFACTU_STATUS_ANULADA`, `SOCIETE_HAVE_INVOICES_NOT_*`, `verifactu_FACTURA_Simplificada`…) y se traducen al catalán, euskera y gallego los textos de la validación masiva, que solo existían en español e inglés.
+- Tests nuevos `tests/ApiAccessTest.php`, `tests/ExceptionKeepsRecordTest.php` y `tests/LanguageKeysTest.php`, que fallan con la 2.2.1; la suite pasa a 15 ficheros.
+
+Release: [2.2.2](https://github.com/garacil/verifactu/releases/tag/2.2.2).
 
 ## v2.2.1 (2026-09-19)
 

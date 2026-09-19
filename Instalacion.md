@@ -1,6 +1,6 @@
 # Instalación
 
-Esta página describe cómo instalar el módulo VeriFactu para Dolibarr 2.2.1: de dónde descargarlo, dónde colocarlo, qué permisos de ficheros necesita, cómo activarlo y, sobre todo, qué crea exactamente la activación en la base de datos y en el disco. Termina con las comprobaciones que conviene hacer antes de emitir la primera factura. La configuración posterior se trata en [[Configuración|Configuracion]] y [[Certificados digitales|Certificados-digitales]].
+Esta página describe cómo instalar el módulo VeriFactu para Dolibarr 2.2.2: de dónde descargarlo, dónde colocarlo, qué permisos de ficheros necesita, cómo activarlo y, sobre todo, qué crea exactamente la activación en la base de datos y en el disco. Termina con las comprobaciones que conviene hacer antes de emitir la primera factura. La configuración posterior se trata en [[Configuración|Configuracion]] y [[Certificados digitales|Certificados-digitales]].
 
 ## Antes de empezar
 
@@ -19,7 +19,7 @@ Comprueba la página de [[Requisitos|Requisitos]]. En resumen:
 
 ### Desde una versión publicada
 
-Las versiones se publican en la página de *releases* del repositorio `github.com/garacil/verifactu`. El flujo `.github/workflows/release.yml` crea la etiqueta con el número de versión sin prefijo (por ejemplo `2.2.1`), pasa la suite de regresión de `tests/` y publica la versión con el título «VeriFactu para Dolibarr 2.2.1» y las notas tomadas del registro de cambios del README. Antes de publicar comprueba que el número declarado coincide en `core/modules/modVerifactu.class.php`, `conf/declaracion_responsable.conf.php` y `lib/functions/functions.configuration.php`, porque ese valor se transmite a la AEAT en el campo `Version`.
+Las versiones se publican en la página de *releases* del repositorio `github.com/garacil/verifactu`. El flujo `.github/workflows/release.yml` crea la etiqueta con el número de versión sin prefijo (por ejemplo `2.2.2`), pasa la suite de regresión de `tests/` y publica la versión con el título «VeriFactu para Dolibarr 2.2.2» y las notas tomadas del registro de cambios del README. Antes de publicar comprueba que el número declarado coincide en `core/modules/modVerifactu.class.php`, `conf/declaracion_responsable.conf.php` y `lib/functions/functions.configuration.php`, porque ese valor se transmite a la AEAT en el campo `Version`.
 
 Descarga el archivo de código fuente de la versión, descomprímelo y renombra la carpeta resultante a `verifactu` si no se llama así. Todas las rutas del módulo están escritas como `/verifactu/...` (por ejemplo `dol_buildpath('/verifactu/lib/verifactu.lib.php')`), así que el nombre de la carpeta no es opcional.
 
@@ -29,7 +29,7 @@ Descarga el archivo de código fuente de la versión, descomprímelo y renombra 
 cd /ruta/a/dolibarr/htdocs/custom
 git clone https://github.com/garacil/verifactu.git verifactu
 cd verifactu
-git checkout 2.2.1
+git checkout 2.2.2
 ```
 
 Trabajar sobre la rama `main` sin etiqueta instala el estado de desarrollo; para producción usa siempre una etiqueta.
@@ -41,7 +41,7 @@ grep "verifactu_version = " core/modules/modVerifactu.class.php
 grep "'version' => " conf/declaracion_responsable.conf.php
 ```
 
-Ambos deben mostrar `2.2.1`.
+Ambos deben mostrar `2.2.2`.
 
 ## Ubicación en `htdocs/custom`
 
@@ -206,7 +206,7 @@ Cada paso se explica en [[Configuración|Configuracion]] y [[Certificados digita
 
 | Comprobación | Dónde | Resultado esperado |
 |---|---|---|
-| Módulo activo y versión | Inicio > Configuración > Módulos | «VeriFactu» activado, versión 2.2.1 |
+| Módulo activo y versión | Inicio > Configuración > Módulos | «VeriFactu» activado, versión 2.2.2 |
 | Dependencias | Misma pantalla | Facturas, Registro de eventos inalterable y API REST activos |
 | Estado de la configuración | Configuración VeriFactu > Ajustes | «Completa» |
 | Entorno activo | Misma pantalla | «Pruebas» hasta que decidas pasar a producción |

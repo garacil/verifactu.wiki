@@ -78,7 +78,7 @@ Cuerpo (`write_file()`):
 
 ### Título de factura simplificada (`beforePDFCreation`)
 
-Antes de generar el PDF, `beforePDFCreation()` carga los campos adicionales de la factura y, si `verifactu_factura_tipo` vale `F2` (`VerifactuInvoice::TYPE_SIMPLIFIED`), sustituye la traducción `PdfInvoiceTitle` en el objeto global `$langs` por la de la clave `verifactu_FACTURA_Simplificada`. Cualquier plantilla que titule la factura con `PdfInvoiceTitle` recoge el cambio. Como la sustitución se hace sobre `$langs`, solo surte efecto cuando el PDF se genera con ese mismo objeto de traducción (es decir, en el idioma de la sesión); si Dolibarr crea otro objeto para el idioma del tercero (`MAIN_MULTILANGS`), la plantilla sigue usando su título habitual. Véase [[Tipos de factura|Tipos-de-factura]].
+Antes de generar el PDF, `beforePDFCreation()` carga los campos adicionales de la factura y, si `verifactu_factura_tipo` vale `F2` (`VerifactuInvoice::TYPE_SIMPLIFIED`), sustituye la traducción `PdfInvoiceTitle` en el objeto global `$langs` por la de la clave `verifactu_FACTURA_Simplificada` («Factura Simplificada»; hasta la 2.2.1 la clave no estaba definida y el título mostraba la clave). Cualquier plantilla que titule la factura con `PdfInvoiceTitle` recoge el cambio. Como la sustitución se hace sobre `$langs`, solo surte efecto cuando el PDF se genera con ese mismo objeto de traducción (es decir, en el idioma de la sesión); si Dolibarr crea otro objeto para el idioma del tercero (`MAIN_MULTILANGS`), la plantilla sigue usando su título habitual. Véase [[Tipos de factura|Tipos-de-factura]].
 
 El método incorpora desde la versión 2.0.0 una guarda al principio:
 
@@ -92,7 +92,7 @@ El hook `beforePDFCreation` no lo disparan solo los modelos de factura: los info
 
 ### Destinatario en facturas simplificadas (`pdf_build_address`)
 
-Cuando el núcleo construye el bloque de dirección del destinatario (`pdf_build_address()` con `mode = 'target'`), el hook `pdf_build_address()` del módulo comprueba el tipo VeriFactu de la factura; si es `F2`, devuelve como bloque de dirección la traducción de la clave `verifactu_SIMPLIFIED_INVOICE_CUSTOMER` y detiene el tratamiento estándar (`return 1`). El nombre del destinatario se imprime igualmente, porque lo genera `pdfBuildThirdpartyName()`, que no pasa por este hook. Se aplica a todas las plantillas que usen `pdf_build_address()`.
+Cuando el núcleo construye el bloque de dirección del destinatario (`pdf_build_address()` con `mode = 'target'`), el hook `pdf_build_address()` del módulo comprueba el tipo VeriFactu de la factura; si es `F2`, devuelve como bloque de dirección la traducción de la clave `verifactu_SIMPLIFIED_INVOICE_CUSTOMER` («Cliente de factura simplificada», definida desde la 2.2.2) y detiene el tratamiento estándar (`return 1`). El nombre del destinatario se imprime igualmente, porque lo genera `pdfBuildThirdpartyName()`, que no pasa por este hook. Se aplica a todas las plantillas que usen `pdf_build_address()`.
 
 ### Inserción del QR con TCPDI (`afterPDFCreation`)
 

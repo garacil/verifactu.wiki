@@ -186,8 +186,8 @@ Internamente fija `IDVersion` = `1.0` y `TipoHuella` = `01` (SHA-256).
 
 | Grupo | Métodos |
 |---|---|
-| Identificación | `setIssuer($taxId, $name)`, `setInvoiceId($serial, $date)`, `setType($type)`, `setDescription($text)` (`DescripcionOperacion`), `setExternalReference($ref)` (`RefExterna`), `setRectificationType('S'|'I')` |
-| Cabecera | `setIncidence('S'|'N')` → `RemisionVoluntaria.Incidencia`; `getIncidence()` |
+| Identificación | `setIssuer($taxId, $name)`, `setInvoiceId($serial, $date)`, `setType($type)`, `setDescription($text)` (`DescripcionOperacion`), `setExternalReference($ref)` (`RefExterna`), `setRectificationType('S'\|'I')` |
+| Cabecera | `setIncidence('S'\|'N')` → `RemisionVoluntaria.Incidencia`; `getIncidence()` |
 | Destinatarios | `addRecipient($nif, $name)`, `addForeignRecipient($name, $idType, $idNumber, $countryCode)` (con país vacío o `ES` delega en `addRecipient()`), `setRecipients(array)`, `getRecipients()` |
 | Desglose | `addDesglose($qualification, $baseAmount, $exemptionCause, $taxSystem, $regime, $rate, $taxAmount, $costBase, $surchargeRate, $surchargeAmount)`, `addTaxLine()`, `addDesgloseIVA()`, `addDesgloseIVAConRecargo()`, `addDesgloseExento()`, `addDesgloseNoSujeto()`, `addDesgloseIGIC()`, `addDesgloseIPSI()`, `addDesgloseOtros()`, `setDesglose(array)` |
 | Encadenamiento | `setAsFirstInChain()` → `Encadenamiento.PrimerRegistro = S`; `setChainLink($prevTaxId, $prevSerial, $prevDate, $prevHash)` → `Encadenamiento.RegistroAnterior` (la huella se normaliza a mayúsculas; vacía lanza excepción) |
@@ -347,7 +347,7 @@ $sistemaInformatico = [
     'NIF'                          => 'B00000000',
     'NombreSistemaInformatico'     => 'Dolibarr Verifactu Module', // máximo 30 caracteres
     'IdSistemaInformatico'         => 'DV',                        // máximo 2 caracteres
-    'Version'                      => '2.2.1',                     // máximo 50 caracteres
+    'Version'                      => '2.2.2',                     // máximo 50 caracteres
     'NumeroInstalacion'            => 'instalacion-de-prueba',     // máximo 100 caracteres
     'TipoUsoPosibleSoloVerifactu'  => 'S',
     'TipoUsoPosibleMultiOT'        => 'N',

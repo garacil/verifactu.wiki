@@ -1,6 +1,6 @@
 # Permisos y menús
 
-Esta página inventaría todo lo que el descriptor `core/modules/modVerifactu.class.php` registra en Dolibarr al activar el módulo (versión 2.2.1): el permiso, las entradas de menú con sus URL, las pestañas, los campos adicionales (solo el nombre; el detalle está en [[Campos adicionales|Campos-adicionales]]), la tarea programada, la plantilla PDF, los contextos de hook, los triggers, las sustituciones, los ficheros CSS/JS globales y las constantes que crea `init()`.
+Esta página inventaría todo lo que el descriptor `core/modules/modVerifactu.class.php` registra en Dolibarr al activar el módulo (versión 2.2.2): el permiso, las entradas de menú con sus URL, las pestañas, los campos adicionales (solo el nombre; el detalle está en [[Campos adicionales|Campos-adicionales]]), la tarea programada, la plantilla PDF, los contextos de hook, los triggers, las sustituciones, los ficheros CSS/JS globales y las constantes que crea `init()`.
 
 ## Identidad del módulo
 
@@ -10,7 +10,7 @@ Esta página inventaría todo lo que el descriptor `core/modules/modVerifactu.cl
 | `$this->rights_class` | `verifactu` | Clave de permisos, menús y tarea programada (`$user->rights->verifactu->...`) |
 | `$this->family` / `module_position` | `financial` / `90` | Aparece entre los módulos financieros, al final |
 | `$this->name` | `Verifactu` | Constante de activación `MAIN_MODULE_VERIFACTU` |
-| `$this->version` / `verifactu_version` / `verifactu_version_date` | `2.2.1` / `2.2.1` / `19/09/2026` | La versión se transmite a la AEAT en `SistemaInformatico.Version` |
+| `$this->version` / `verifactu_version` / `verifactu_version_date` | `2.2.2` / `2.2.2` / `19/09/2026` | La versión se transmite a la AEAT en `SistemaInformatico.Version` |
 | `$this->editor_name` | `Germán Luis Aracil Boned <garacilb@gmail.com>` | Autor |
 | `$this->picto` | `bill` | Icono de factura del núcleo |
 | `$this->depends` | `modFacture`, `modBlockedLog`, `modApi` | Se activan automáticamente |
@@ -78,7 +78,7 @@ invoice:+factureVERIFACTU_TAB:SUBSTITUTION_FACTUREVERIFACTUTAB:verifactu@verifac
 | Objeto | `invoice` (factura de cliente) |
 | Código de pestaña | `factureVERIFACTU_TAB` |
 | Título | Resultado de la sustitución `FACTUREVERIFACTUTAB`, que `verifactu_completesubstitutionarray()` (`core/substitutions/functions_verifactu.lib.php`) rellena con `FACTURE_VERIFACTU_TAB` = «VeriFactu» |
-| Condición | `$user->rights->verifactu->manage || $user->admin` |
+| Condición | `$user->rights->verifactu->manage \|\| $user->admin` |
 | URL | `/verifactu/views/tabVERIFACTU.facture.php?id=<id_factura>` |
 
 Su contenido se describe en [[Pestaña VeriFactu de la factura|Pestana-VeriFactu-de-la-factura]]. No se añaden pestañas a facturas de proveedor ni a terceros.
@@ -147,7 +147,7 @@ Aparece en **Configuración > Módulos > Facturas y abonos > Modelos de document
 | `getNomUrl()` | Cualquiera con una `Facture` | Añade la insignia de estado VeriFactu junto al enlace de la factura |
 | `doActions()` | `thirdpartycard`, `thirdpartycomm`, `invoicelist`, `invoicelistverifactu`, `invoicecard` | Sustituye las etiquetas «CIF/NIF» y «CIF intra» del tercero por versiones con ayuda VeriFactu; intercepta la acción masiva `validate` (una vez confirmada) para validar factura a factura con orden cronológico; acciones de la ficha de factura |
 | `dolGetButtonAction()` | `invoicecard` | Controla los botones de acción de la ficha |
-| `doMassActions()`, `addMoreMassActions()`, `addMoreActionsButtons()` | Listas y ficha | Puntos de extensión del núcleo; en la 2.2.1 no añaden comportamiento propio |
+| `doMassActions()`, `addMoreMassActions()`, `addMoreActionsButtons()` | Listas y ficha | Puntos de extensión del núcleo; en la 2.2.2 no añaden comportamiento propio |
 | `beforePDFCreation()` | `pdfgeneration` | Prepara datos antes de generar el PDF; con salida limpia cuando el objeto no es una factura (informes de pagos) |
 | `afterPDFCreation()` | `pdfgeneration` | Añade el QR con TCPDI a cualquier PDF de una factura enviada, según las constantes `VERIFACTU_QR_*` |
 | `pdf_build_address()` | `pdfgeneration` | Ajusta el bloque de dirección |
@@ -211,7 +211,7 @@ Significado y efecto de cada una en [[Configuración|Configuracion]].
 - **Valor por defecto** (`DefaultValues`, Dolibarr 14 o superior): tipo `mandatory`, página `societe/card.php`, parámetro `country_id`, entidad activa. El país del tercero pasa a ser obligatorio.
 - **Inicialización de facturas**: `UPDATE llx_facture_extrafields SET verifactu_estado = <insignia No Enviada> WHERE verifactu_estado IS NULL AND fk_object IN (facturas de la entidad)`.
 - **Tablas**: `_load_tables('/verifactu/sql/')` no crea ninguna; `sql/dolibarr_allversions.sql` solo contiene un comentario.
-- **API REST**: al depender de `modApi`, la clase `VerifactuApi` (`class/api_verifactu.class.php`) queda disponible con los recursos `GET /verifactu/integrity`, `POST /verifactu/toProduction` y `POST /verifactu/toTest`. Véase [[API REST|API-REST]].
+- **API REST**: al depender de `modApi`, la clase `VerifactuApi` (`class/api_verifactu.class.php`) queda disponible con los recursos `GET /verifactuapi/integrity` (público) y `POST /verifactuapi/toProduction` y `POST /verifactuapi/toTest`, que desde la 2.2.2 exigen la clave de API de un administrador. Véase [[API REST|API-REST]].
 - **Página pública de integridad**: `integrity.php` en la raíz del módulo (véase [[Integridad del módulo|Integridad-del-modulo]]).
 
 ## Véase también

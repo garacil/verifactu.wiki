@@ -1,6 +1,6 @@
 # VeriFactu para Dolibarr
 
-Documentación del módulo **VeriFactu para Dolibarr ERP/CRM**, que integra la facturación de Dolibarr con el sistema VeriFactu de la Agencia Estatal de Administración Tributaria (AEAT) conforme al Real Decreto 1007/2023 y a la Orden HAC/1177/2024. Esta wiki describe la versión **2.2.1** (rama `main` del repositorio [garacil/verifactu](https://github.com/garacil/verifactu)); cuando un comportamiento cambió en una versión concreta, la página correspondiente lo indica.
+Documentación del módulo **VeriFactu para Dolibarr ERP/CRM**, que integra la facturación de Dolibarr con el sistema VeriFactu de la Agencia Estatal de Administración Tributaria (AEAT) conforme al Real Decreto 1007/2023 y a la Orden HAC/1177/2024. Esta wiki describe la versión **2.2.2** (rama `main` del repositorio [garacil/verifactu](https://github.com/garacil/verifactu)); cuando un comportamiento cambió en una versión concreta, la página correspondiente lo indica.
 
 El módulo se distribuye bajo licencia **GPL-3.0-or-later**. Tiene su origen en el módulo `verifactu` de Alberto Luque Rivas (easysoft.es), también GPL v3, sobre el que se reorganizó el código, se creó la biblioteca interna de comunicación con la AEAT y se han ido incorporando las correcciones normativas y técnicas recogidas en el [[historial de versiones|Historial-de-versiones]].
 
@@ -80,7 +80,7 @@ El módulo se distribuye bajo licencia **GPL-3.0-or-later**. Tiene su origen en 
 - [[Suite de pruebas|Suite-de-pruebas]] — qué cubre cada test y cómo ejecutarlos.
 - [[Desarrollo y contribución|Desarrollo-y-contribucion]] — entorno, convenciones y cómo aportar.
 - [[Publicación de versiones|Publicacion-de-versiones]] — dónde se declara la versión y cómo se publica.
-- [[Historial de versiones|Historial-de-versiones]] — de la 1.0.1 a la 2.2.1.
+- [[Historial de versiones|Historial-de-versiones]] — de la 1.0.1 a la 2.2.2.
 - [[Marco normativo|Marco-normativo]] — RD 1007/2023, Orden HAC/1177/2024 y los artículos que aplica el módulo.
 - [[Glosario|Glosario]]
 

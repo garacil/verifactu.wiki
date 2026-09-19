@@ -1,6 +1,6 @@
 # Registro y depuración
 
-Cómo activar el registro de eventos de Dolibarr para el módulo VeriFactu (2.2.1), qué escribe el módulo y con qué prefijos, dónde quedan los datos de cada envío a la AEAT, cómo leer los errores fatales del servidor web, cómo reproducir un problema contra el entorno de pruebas de la AEAT y qué información adjuntar al abrir una incidencia en GitHub.
+Cómo activar el registro de eventos de Dolibarr para el módulo VeriFactu (2.2.2), qué escribe el módulo y con qué prefijos, dónde quedan los datos de cada envío a la AEAT, cómo leer los errores fatales del servidor web, cómo reproducir un problema contra el entorno de pruebas de la AEAT y qué información adjuntar al abrir una incidencia en GitHub.
 
 ## Activar el registro de eventos de Dolibarr
 
@@ -63,7 +63,7 @@ VERIFACTU: Starting query
 VERIFACTU: PRE-CHECK - Invoice FA2026-0001 does NOT exist in AEAT
 VERIFACTU: Validating certificate and private key
 VERIFACTU: Certificate and key validated successfully for invoice FA2026-0001
-VERIFACTU: System configured: {"NombreRazon":"…","NIF":"…","NombreSistemaInformatico":"Dolibarr Verifactu Module","IdSistemaInformatico":"DV","Version":"2.2.1",…}
+VERIFACTU: System configured: {"NombreRazon":"…","NIF":"…","NombreSistemaInformatico":"Dolibarr Verifactu Module","IdSistemaInformatico":"DV","Version":"2.2.2",…}
 VERIFACTU: Environment: test, Cert type: normal
 VERIFACTU: getLastInvoiceHash SQL: SELECT fe.verifactu_huella as hash, f.ref as invoice_number, f.datef as invoice_date FROM llx_facture f …
 VERIFACTU DEBUG NORMAL: Calling addDesglose with taxType='01' (length: 2)
@@ -132,7 +132,7 @@ El entorno lo decide `getEnvironment()` en `lib/functions/functions.configuratio
 Para reproducir un fallo sin tocar producción:
 
 1. Usa una instalación de pruebas (copia de la base de datos y de `documents/`). No desactives la producción forzada en una instalación real: las cadenas de prueba y producción son independientes (`verifactu_entorno`), pero las facturas que valides seguirán siendo facturas.
-2. En la instalación de pruebas, Configuración del módulo > botón de entorno «Pruebas» (`action=settest`, borra `VERIFACTU_FORCE_PRODUCTION_ENVIRONMENT`) o `POST /api/index.php/verifactu/toTest`. El entorno activo se muestra en la propia pantalla y en el panel principal.
+2. En la instalación de pruebas, Configuración del módulo > botón de entorno «Pruebas» (`action=settest`, borra `VERIFACTU_FORCE_PRODUCTION_ENVIRONMENT`) o `POST /api/index.php/verifactuapi/toTest` con la clave de API de un administrador. El entorno activo se muestra en la propia pantalla y en el panel principal.
 3. Sube el mismo certificado. El portal de preproducción de la AEAT (`prewww1.aeat.es` / `prewww10.aeat.es` para el servicio, `prewww2.aeat.es` para los esquemas y la validación del QR) admite los certificados reales.
 4. Activa `LOG_DEBUG`, borra o rota `dolibarr.log`, repite la operación y guarda el fragmento del registro.
 5. Comprueba que los esquemas locales existen (sección «Esquemas WSDL/XSD» de la configuración); si el fallo es de transporte, fuerza su descarga.

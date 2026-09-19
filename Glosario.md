@@ -1,6 +1,6 @@
 # Glosario
 
-Términos que aparecen en la documentación y en la interfaz del módulo VeriFactu para Dolibarr (2.2.1), ordenados alfabéticamente, con una definición breve y el enlace a la página donde se explican. Los términos en cursiva dentro de una definición tienen su propia entrada.
+Términos que aparecen en la documentación y en la interfaz del módulo VeriFactu para Dolibarr (2.2.2), ordenados alfabéticamente, con una definición breve y el enlace a la página donde se explican. Los términos en cursiva dentro de una definición tienen su propia entrada.
 
 ## A
 

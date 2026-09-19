@@ -38,7 +38,7 @@ Es un fichero PHP que define la constante `VERIFACTU_DECLARACION_RESPONSABLE`, r
 | `nombre` | `VeriFactu para Dolibarr ERP/CRM` | Sí (15.2.a) | Nombre comercial; es el que muestra la página de la declaración |
 | `nombre_sistema_informatico` | `Dolibarr Verifactu Module` | Sí (15.2.a) | Valor exacto de `NombreSistemaInformatico` en cada registro; máximo 30 caracteres (`sf:TextMax30Type`) |
 | `id_sistema_informatico` | `DV` | Sí (15.2.b) | `IdSistemaInformatico`; máximo **2 caracteres** (`sf:TextMax2Type`). El comentario del fichero advierte de que un identificador más largo es rechazado por el servicio web |
-| `version` | `2.2.1` | Sí (15.2.c) | Debe coincidir con `$this->verifactu_version` de `modVerifactu.class.php`; es el campo `Version` transmitido; máximo 50 caracteres |
+| `version` | `2.2.2` | Sí (15.2.c) | Debe coincidir con `$this->verifactu_version` de `modVerifactu.class.php`; es el campo `Version` transmitido; máximo 50 caracteres |
 | `fecha_version` | `2026-09-19` | | |
 | `numero_instalacion` | vacío | | Lo rellena `generarIdInstalacion()` en tiempo de ejecución |
 | `tipo_licencia` | `GPL-3.0-or-later` | | |
@@ -140,7 +140,7 @@ Cada registro de alta y de anulación lleva el bloque `SistemaInformatico`. Lo c
 
 Hasta la 1.0.4 la declaración anunciaba `IdSistemaInformatico = VERIFACTU-DOLIBARR-OSS` y el nombre `VeriFactu para Dolibarr ERP/CRM`, mientras que a la AEAT se enviaban `DV` y `Dolibarr Verifactu Module`, y en `Version` viajaba `DOL_VERSION` (la versión de Dolibarr) en lugar de la del módulo. La revisión de conformidad de la issue #30 (puntos 1 y 6) señaló que el Art. 15.2 exige que coincidan, y la 2.0.0 lo resolvió con una sola fuente de verdad:
 
-1. `getDeclaredSystemIdentity()` parte de unos valores por defecto internos (`Dolibarr Verifactu Module`, `DV`, `2.2.1`) para seguir funcionando si el fichero no se puede leer.
+1. `getDeclaredSystemIdentity()` parte de unos valores por defecto internos (`Dolibarr Verifactu Module`, `DV`, `2.2.2`) para seguir funcionando si el fichero no se puede leer.
 2. Declara `global $declaracionResponsable` **antes** de incluir el fichero, porque este asigna el array en el ámbito del fichero y, dentro de una función, se perdería.
 3. Incluye `conf/declaracion_responsable.conf.php` con `require_once` y, si `sistema` existe, toma de él `nombre_sistema_informatico`, `id_sistema_informatico` y `version`.
 4. Aplica los límites 30/2/50 con `mb_substr()` (cuenta caracteres, como el esquema, y no parte un carácter multibyte). Desde la 2.1.0 el recorte **no es silencioso**: registra con `dol_syslog()` a nivel `LOG_ERR` que el valor transmitido ya no coincide con el declarado y pide corregir la declaración.

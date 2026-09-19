@@ -1,6 +1,6 @@
 # Actualización
 
-Esta página explica cómo actualizar el módulo VeriFactu para Dolibarr a la versión 2.2.1 desde cualquier versión anterior: precauciones, procedimiento (sustituir la carpeta o `git pull` y reactivar), qué hace exactamente la reactivación, qué se conserva, cómo comprobar la versión instalada y las notas de migración que el registro de cambios del README asocia a cada versión.
+Esta página explica cómo actualizar el módulo VeriFactu para Dolibarr a la versión 2.2.2 desde cualquier versión anterior: precauciones, procedimiento (sustituir la carpeta o `git pull` y reactivar), qué hace exactamente la reactivación, qué se conserva, cómo comprobar la versión instalada y las notas de migración que el registro de cambios del README asocia a cada versión.
 
 ## Antes de actualizar
 
@@ -17,7 +17,7 @@ Esta página explica cómo actualizar el módulo VeriFactu para Dolibarr a la ve
 
 ### Opción A: sustituir la carpeta
 
-1. Descarga la versión desde la página de *releases* del repositorio (etiqueta `2.2.1`).
+1. Descarga la versión desde la página de *releases* del repositorio (etiqueta `2.2.2`).
 2. Renombra la carpeta actual como copia de respaldo, por ejemplo `htdocs/custom/verifactu.old`, o muévela fuera de `htdocs`.
 3. Descomprime la nueva versión en `htdocs/custom/verifactu` (el nombre de la carpeta debe ser exactamente `verifactu`).
 4. Ajusta propietario y permisos como en la instalación (lectura para el usuario del servidor web).
@@ -31,7 +31,7 @@ No copies encima de la carpeta antigua sin vaciarla: ficheros eliminados en la n
 cd /ruta/a/dolibarr/htdocs/custom/verifactu
 git fetch --tags
 git status            # comprueba que no hay cambios locales
-git checkout 2.2.1
+git checkout 2.2.2
 ```
 
 Si tienes cambios locales (por ejemplo en `conf/declaracion_responsable.conf.php` porque redistribuyes el módulo bajo tu nombre), guárdalos antes con `git stash` y vuelve a aplicarlos después.
@@ -42,7 +42,7 @@ Dolibarr no ejecuta `init()` de un módulo externo cuando cambian sus ficheros. 
 
 1. Ve a **Inicio > Configuración > Módulos/Aplicaciones**.
 2. Desactiva **VeriFactu** y vuelve a activarlo.
-3. Comprueba que aparece la versión `2.2.1` en la lista.
+3. Comprueba que aparece la versión `2.2.2` en la lista.
 
 En instalaciones Multicompany la activación es por entidad: repite el paso en cada entidad que tenga el módulo activo (véase [[Multiempresa|Multiempresa]]).
 
@@ -87,10 +87,10 @@ La versión aparece en varios sitios y todos deben coincidir:
 
 | Dónde | Qué muestra | Origen |
 |---|---|---|
-| Inicio > Configuración > Módulos | `2.2.1` junto al nombre del módulo | `$this->version` en `core/modules/modVerifactu.class.php` |
+| Inicio > Configuración > Módulos | `2.2.2` junto al nombre del módulo | `$this->version` en `core/modules/modVerifactu.class.php` |
 | Configuración VeriFactu > pestaña **Acerca de** (`admin/about.php`) | El README completo, con la sección «Información del Módulo» y el registro de cambios | `getDescLong()` renderiza `README.md` |
 | Menú Verifactu > Declaración responsable | Versión del sistema informático | `conf/declaracion_responsable.conf.php`, clave `sistema.version` |
-| `GET /api/index.php/verifactu/integrity` | Campo `version` | `class/api_verifactu.class.php` |
+| `GET /api/index.php/verifactuapi/integrity` | Campo `version` | `class/api_verifactu.class.php` |
 | Registro de facturación enviado a la AEAT | Campo `Version` del bloque `SistemaInformatico` | `getDeclaredSystemIdentity()` en `lib/functions/functions.configuration.php` |
 
 El flujo de publicación (`.github/workflows/release.yml`) se niega a publicar si `verifactu_version` del descriptor, `sistema.version` de la declaración responsable y el valor de respaldo de `getDeclaredSystemIdentity()` no coinciden. Desde la línea de órdenes:
@@ -100,11 +100,11 @@ grep -n "verifactu_version = " core/modules/modVerifactu.class.php
 grep -n "'version' => '" conf/declaracion_responsable.conf.php lib/functions/functions.configuration.php
 ```
 
-Tras la actualización, la pestaña «Acerca de» debe mostrar «Versión: 2.2.1» y la entrada «v2.2.1 (2026-09-19)» en el registro de cambios.
+Tras la actualización, la pestaña «Acerca de» debe mostrar «Versión: 2.2.2» y la entrada «v2.2.2 (2026-09-19)» en el registro de cambios.
 
 ## Notas de migración por versión
 
-Las notas siguientes resumen lo que el README indica que cambia de comportamiento en cada versión. Aplican todas las que haya entre tu versión de origen y la 2.2.1.
+Las notas siguientes resumen lo que el README indica que cambia de comportamiento en cada versión. Aplican todas las que haya entre tu versión de origen y la 2.2.2.
 
 ### Desde 1.0.x a 2.0.0
 
@@ -138,6 +138,12 @@ Las notas siguientes resumen lo que el README indica que cambia de comportamient
 
 - Corrige el error 500 de la página principal (`verifactuindex.php`) en instalaciones que venían de la 2.1.0 o 2.2.0: faltaba incluir `core/lib/date.lib.php` para `dol_get_first_day()` y `dol_get_last_day()`. La validación, el envío y la pestaña VeriFactu no estaban afectados. La suite de regresión incorpora `tests/DashboardDependenciesTest.php` para que no vuelva a ocurrir.
 
+### A 2.2.2
+
+- **API REST.** `POST …/verifactuapi/toProduction` y `…/toTest` exigen ahora la clave de API (`DOLAPIKEY`) de un administrador. Si algún script o integración los llamaba sin clave, recibirá 401 y dejará de cambiar el entorno: añade la cabecera con la clave de un usuario administrador. `GET …/verifactuapi/integrity` no cambia. Véase [[API REST|API-REST]].
+- **Excepciones.** Una baja o una subsanación que termina en excepción ya no borra la huella ni el CSV del alta, y la factura conserva su estado «Enviada»; el error queda en `verifactu_error` y basta con repetir la operación. Si alguna factura perdió su huella con una versión anterior por este motivo, «Verificar Estado en AEAT» recupera la que tiene registrada la AEAT (véase [[Consulta a la AEAT|Consulta-a-la-AEAT]]).
+- **Idiomas.** Desaparecen los mensajes que se mostraban como claves en mayúsculas. No hace falta reactivar el módulo para esto: Dolibarr lee los ficheros de idioma en cada petición.
+
 ### Desde versiones muy antiguas (1.0.1 a 1.0.3)
 
 - **1.0.3** ajustó las fechas de paso automático a producción a 2027 (sociedades 1 de enero, autónomos 1 de julio) y configuró los datos del productor de la declaración responsable.
@@ -150,7 +156,7 @@ Volver atrás es restaurar la carpeta y la copia de la base de datos tomadas ant
 
 - Los registros enviados a la AEAT con la versión nueva ya llevan su número de `Version`; no se pueden «desenviar».
 - Si la versión nueva creó campos adicionales o constantes que la antigua no conoce, no molestan, pero tampoco se usan.
-- Si actualizaste desde una versión anterior a la 2.1.0 en PostgreSQL y validaste facturas con la 2.2.1, la cadena de esas facturas es correcta; volver a la versión antigua volvería a romperla en el siguiente envío.
+- Si actualizaste desde una versión anterior a la 2.1.0 en PostgreSQL y validaste facturas con la 2.2.2, la cadena de esas facturas es correcta; volver a la versión antigua volvería a romperla en el siguiente envío.
 
 ## Véase también
 

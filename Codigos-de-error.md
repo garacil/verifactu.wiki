@@ -1,6 +1,6 @@
 # Códigos de error
 
-Referencia de todos los mensajes, marcadores y códigos que el módulo VeriFactu para Dolibarr (2.2.1) puede mostrar o interpretar: los mensajes propios definidos en `langs/es_ES/verifactu.lang`, los textos fijos del código, los marcadores internos guardados en el campo adicional `verifactu_error`, las excepciones de la biblioteca `lib/newfenix` y los elementos de la respuesta de la AEAT que el módulo trata de forma explícita. Para el diagnóstico paso a paso, ve a [[Resolución de problemas|Resolucion-de-problemas]].
+Referencia de todos los mensajes, marcadores y códigos que el módulo VeriFactu para Dolibarr (2.2.2) puede mostrar o interpretar: los mensajes propios definidos en `langs/es_ES/verifactu.lang`, los textos fijos del código, los marcadores internos guardados en el campo adicional `verifactu_error`, las excepciones de la biblioteca `lib/newfenix` y los elementos de la respuesta de la AEAT que el módulo trata de forma explícita. Para el diagnóstico paso a paso, ve a [[Resolución de problemas|Resolucion-de-problemas]].
 
 ## Cómo llega un error al usuario
 
@@ -18,7 +18,7 @@ El campo `verifactu_estado` guarda una insignia HTML con la traducción de una d
 | `VERIFACTU_STATUS_SEND` | Enviada | verde (`badge-status4`) | `EstadoEnvio = Correcto`, cotejo correcto o comprobación previa que encuentra la factura con los mismos importes |
 | `VERIFACTU_STATUS_SEND_PARTIAL` | Parcial | naranja (`badge-status1`) | `EstadoEnvio = ParcialmenteCorrecto` con todas las líneas aceptadas |
 | `VERIFACTU_STATUS_ERROR` | Error | rojo | Rechazo de la AEAT, excepción o ausencia de respuesta |
-| `VERIFACTU_STATUS_CANCELLED` | Anulada | `badge-status6` | Anulación aceptada (el código usa la clave `VERIFACTU_STATUS_ANULADA`, no definida en los idiomas) |
+| `VERIFACTU_STATUS_ANULADA` | Anulada | `badge-status6` | Anulación aceptada. Es un alias de `VERIFACTU_STATUS_CANCELLED` con el mismo texto; hasta la 2.2.1 no estaba definido y el badge mostraba la clave |
 | `VERIFACTU_STATUS_NO_INTERNET` | Sin Conexión | naranja | Validación sin conexión |
 | `VERIFACTU_STATUS_PENDING_SERVICE` | Pendiente | naranja | Servicio no disponible (503) o envío directo desactivado |
 | `VERIFACTU_STATUS_SENT_DUPLICATE` | Enviada (Duplicada) | verde | Error 3000 con importes coincidentes |
@@ -39,7 +39,7 @@ El campo `verifactu_estado` guarda una insignia HTML con la traducción de una d
 | `VERIFACTU_VALIDATION_INVOICE_NOT_VALIDATED` | La factura debe estar validada para enviar a VeriFactu | Pestaña VeriFactu con factura en borrador |
 | `VERIFACTU_VALIDATION_INVOICE_PROVISIONAL` | No se pueden enviar facturas provisionales (con "PROV" en referencia) | Pestaña VeriFactu |
 | `INVALID_VERIFACTU_STATUS_TO_SEND` | La factura %s debe estar validada o cerrada para enviar a VeriFactu. | Envío desde el listado |
-| `VERIFACTU_ERROR_INVOICE_ALREADY_CANCELLED` | La factura ya está anulada en VeriFactu | Intento de enviar una factura anulada (el código usa `VERIFACTU_ERROR_FACTURA_YA_ANULADA`) |
+| `VERIFACTU_ERROR_FACTURA_YA_ANULADA` | La factura ya está anulada en VeriFactu | Intento de enviar una factura anulada (alias de `VERIFACTU_ERROR_INVOICE_ALREADY_CANCELLED`, definido desde la 2.2.2) |
 | `VERIFACTU_INVOICE_ALREADY_SENT_CORRECTLY` | Factura ya enviada correctamente. Solo puede enviar una Baja para anularla. | Pestaña VeriFactu; informativo |
 | `VERIFACTU_INVOICES_ALREADY_SENT_SKIPPED` | Las siguientes facturas ya están enviadas y se han omitido: %s | Envío masivo desde el listado |
 | `VERIFACTU_NO_INVOICES_TO_SEND` | No hay facturas pendientes de enviar. Todas las facturas seleccionadas ya están enviadas. | Envío masivo |
@@ -148,7 +148,7 @@ Algunos mensajes se generan directamente en inglés en `lib/functions/*.php`:
 | `NO_INTERNET_CONNECTION` | Trigger `billValidate()` cuando no hay conexión | Insignia «Sin Conexión», `verifactu_incidencia = S`; la cola de reintentos la recoge |
 | `SERVICE_UNAVAILABLE` | `handleInvoiceCreationOrSubsanation()` ante HTTP 503 / «Service Unavailable» | Insignia «Pendiente», incidencia S; reintento |
 | `PENDING_SUBMISSION` | Trigger `billValidate()` con envío directo desactivado (2.1.0) | Insignia «Pendiente», incidencia S; reintento |
-| `Exception: <mensaje>` | `execVERIFACTUCall()` al capturar una excepción | Insignia «Error»; CSV y huella vacíos |
+| `Exception: <mensaje>` | `execVERIFACTUCall()` al capturar una excepción | Insignia «Error» si la factura no tiene registro aceptado; si lo tiene, conserva su estado. CSV y huella no se tocan (hasta la 2.2.1 se vaciaban) |
 | `Error in VeriFactu submission - Status: …` | Rechazo de la AEAT | Insignia «Error» |
 | `Factura %s duplicada con importes diferentes…` | Error 3000 con diferencia | Insignia «Duplicada (Importes diferentes)» |
 | `No response received from server` | Anulación sin respuesta | `verifactu_estado = Error` |

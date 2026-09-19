@@ -1,6 +1,6 @@
 # Preguntas frecuentes
 
-Respuestas breves a las dudas más habituales sobre el módulo VeriFactu para Dolibarr (2.2.1), agrupadas por tema. Cada respuesta remite a la página de la wiki donde el asunto se trata a fondo. Parte de este contenido reelabora la página de ayuda integrada en el módulo (menú VeriFactu > Ayuda, fichero `views/faq.php`) y el README del repositorio.
+Respuestas breves a las dudas más habituales sobre el módulo VeriFactu para Dolibarr (2.2.2), agrupadas por tema. Cada respuesta remite a la página de la wiki donde el asunto se trata a fondo. Parte de este contenido reelabora la página de ayuda integrada en el módulo (menú VeriFactu > Ayuda, fichero `views/faq.php`) y el README del repositorio.
 
 > **Aviso:** las respuestas sobre tipos de factura, claves de régimen, calificaciones y exenciones son orientativas. La configuración fiscal es responsabilidad de la empresa; en caso de duda, consulta con tu asesor fiscal.
 
@@ -22,7 +22,7 @@ Español, catalán, euskera, gallego e inglés (`langs/es_ES`, `ca_ES`, `eu_ES`,
 GPL-3.0-or-later. Al activarlo aceptas sus términos, y la pantalla de activación recuerda que los campos fiscales son responsabilidad de la empresa. Véase [[Desarrollo y contribución|Desarrollo-y-contribucion]].
 
 **¿Dónde está el código y cómo sé qué versión tengo?**
-En [github.com/garacil/verifactu](https://github.com/garacil/verifactu). La versión se muestra en la lista de módulos de Dolibarr y en la pestaña «Acerca de» de la configuración; en la 2.2.1 coincide en `core/modules/modVerifactu.class.php`, en la declaración responsable y en el README. Véase [[Historial de versiones|Historial-de-versiones]].
+En [github.com/garacil/verifactu](https://github.com/garacil/verifactu). La versión se muestra en la lista de módulos de Dolibarr y en la pestaña «Acerca de» de la configuración; en la 2.2.2 coincide en `core/modules/modVerifactu.class.php`, en la declaración responsable y en el README. Véase [[Historial de versiones|Historial-de-versiones]].
 
 ## Instalación y actualización
 
@@ -166,7 +166,7 @@ La factura queda «Sin Conexión» con Incidencia = S y se reenvía después con
 ## Desarrollo y API
 
 **¿Hay una API?**
-Sí: `GET /api/index.php/verifactu/integrity` devuelve el hash de integridad, y `POST …/verifactu/toProduction` y `…/toTest` fuerzan el entorno de la entidad. Véase [[API REST|API-REST]].
+Sí: `GET /api/index.php/verifactuapi/integrity` devuelve el hash de integridad sin autenticación, y `POST …/verifactuapi/toProduction` y `…/toTest` fuerzan el entorno de la entidad; desde la 2.2.2 estos dos exigen la clave de API (`DOLAPIKEY`) de un administrador. En Dolibarr 17 la API del módulo no funciona por un fallo del núcleo. Véase [[API REST|API-REST]].
 
 **¿Cómo ejecuto los tests?**
 `php tests/NombreDelTest.php` desde la carpeta del módulo; no necesitan PHPUnit, Dolibarr ni base de datos. Véase [[Suite de pruebas|Suite-de-pruebas]].

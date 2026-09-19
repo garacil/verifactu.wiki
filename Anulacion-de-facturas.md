@@ -109,7 +109,7 @@ La anulación es un eslabón más de la cadena de la entidad. `handleInvoiceCanc
 
 | Campo adicional | Valor |
 |---|---|
-| `verifactu_estado` | Badge `badge-status6` con el texto de la clave `VERIFACTU_STATUS_ANULADA` |
+| `verifactu_estado` | Badge `badge-status6` con el texto «Anulada» (clave `VERIFACTU_STATUS_ANULADA`, definida en los cinco idiomas desde la 2.2.2; antes el badge mostraba la clave en bruto) |
 | `verifactu_csv_factura` | El `CSV` devuelto para la anulación (sustituye al del alta) |
 | `verifactu_error` | Vacío |
 | `verifactu_id_factura` | JSON con `IDEmisorFactura`, `NumSerieFactura` y `FechaExpedicionFactura` de `RespuestaLinea.IDFactura` |
@@ -166,9 +166,9 @@ La propia interfaz orienta la elección en el caso de duplicados: cuando una fac
 | Otra validación encadenando en ese momento | `VERIFACTU_CHAIN_LOCK_BUSY` tras el tiempo de espera (`VERIFACTU_CHAIN_LOCK_TIMEOUT`, 30 s por defecto) |
 | Anulación normal de una factura que no está en la AEAT | La AEAT responde con error; el estado queda en `Error`/`Incorrecto` con el detalle en `verifactu_error`. Repite con el tipo `sin_registro_previo` si procede |
 | Anulación repetida | Si la AEAT informa de que el registro ya está `Anulada`, se trata como éxito |
-| Servicio no disponible (HTTP 503) o fallo SOAP | En las bajas no existe la marca de «Pendiente» que sí se aplica a las altas: la excepción llega al bloque `catch` de `execVERIFACTUCall()`, que guarda el badge «Error» y `Exception: <mensaje>` en `verifactu_error`, y hay que repetir la operación |
+| Servicio no disponible (HTTP 503) o fallo SOAP | En las bajas no existe la marca de «Pendiente» que sí se aplica a las altas: la excepción llega al bloque `catch` de `execVERIFACTUCall()`, que anota `Exception: <mensaje>` en `verifactu_error` y en `verifactu_ultima_salida`; la factura conserva su estado «Enviada», su huella y su CSV, y basta con repetir la baja |
 
-> **Aviso:** ese mismo bloque `catch` de `execVERIFACTUCall()` vacía `verifactu_csv_factura` y `verifactu_huella` sea cual sea la acción que falló. Si un intento de anulación termina en excepción (fallo de comunicación, del certificado o del bloqueo de cadena), la factura pierde en Dolibarr la huella y el CSV de su alta, y `getLastInvoiceHash()` dejará de considerarla al encadenar el siguiente registro. Antes de volver a intentarlo, «Verificar Estado en AEAT» permite recuperar la huella que la AEAT tiene registrada; véase [[Consulta a la AEAT|Consulta-a-la-AEAT]].
+> **Nota:** hasta la 2.2.1 ese bloque `catch` vaciaba `verifactu_csv_factura` y `verifactu_huella` sea cual fuera la acción que falló, y ponía la insignia «Error». Un intento de anulación que terminaba en excepción (fallo de comunicación, del certificado o del bloqueo de cadena) borraba en Dolibarr la huella y el CSV de un alta que la AEAT sí tenía registrada, `getLastInvoiceHash()` dejaba de considerarla al encadenar el siguiente registro y el QR desaparecía. Desde la 2.2.2 una excepción no toca nunca la huella ni el CSV y, si la factura ya tiene un registro aceptado, conserva también su estado (`buildVerifactuExceptionErrorData()`, cubierto por `tests/ExceptionKeepsRecordTest.php`). Si una factura perdió su huella con una versión anterior, «Verificar Estado en AEAT» permite recuperar la que la AEAT tiene registrada; véase [[Consulta a la AEAT|Consulta-a-la-AEAT]].
 
 Los códigos de error de la AEAT que pueden aparecer en `verifactu_error` se recogen en [[Códigos de error|Codigos-de-error]].
 

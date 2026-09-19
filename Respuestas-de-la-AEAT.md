@@ -1,6 +1,6 @@
 # Respuestas de la AEAT
 
-El servicio de suministro de registros de facturación responde a cada envío con un documento definido en el esquema `RespuestaSuministro.xsd`. El módulo lo recibe como objeto PHP desde el cliente SOAP (`lib/newfenix/src/SoapClient.php`), decide si el registro se acepta con `isAEATResponseAccepted()` (`lib/functions/functions.response.php`) y traduce el resultado a un estado, a un conjunto de campos adicionales de la factura y a mensajes en pantalla (`processInvoiceSendResponse()` en `lib/functions/functions.submission.php` para altas y subsanaciones; `processCancellationResponse()` en `lib/functions/functions.cancellation.php` para anulaciones). Esta página describe esa traducción en la versión 2.2.1.
+El servicio de suministro de registros de facturación responde a cada envío con un documento definido en el esquema `RespuestaSuministro.xsd`. El módulo lo recibe como objeto PHP desde el cliente SOAP (`lib/newfenix/src/SoapClient.php`), decide si el registro se acepta con `isAEATResponseAccepted()` (`lib/functions/functions.response.php`) y traduce el resultado a un estado, a un conjunto de campos adicionales de la factura y a mensajes en pantalla (`processInvoiceSendResponse()` en `lib/functions/functions.submission.php` para altas y subsanaciones; `processCancellationResponse()` en `lib/functions/functions.cancellation.php` para anulaciones). Esta página describe esa traducción en la versión 2.2.2.
 
 ## Estructura de la respuesta
 
@@ -117,7 +117,7 @@ La consulta previa que hace `execVERIFACTUCall()` antes de cada alta (`preCheckI
 ### Sin respuesta y excepciones
 
 - **Sin respuesta** (`$response` vacío): estado «Error», `verifactu_error = 'No response received from VeriFactu server'`.
-- **Excepción** durante el proceso (validación del registro contra el esquema, fallo SOAP, cadena ilegible, bloqueo ocupado, certificado…): estado «Error», `verifactu_error = 'Exception: {mensaje}'`, `verifactu_ultima_salida = 'VeriFactu Exception: {mensaje}'`, y se vacían `verifactu_csv_factura` y `verifactu_huella`. Aviso `VERIFACTU_EXCEPTION` («Error VeriFactu: %s»).
+- **Excepción** durante el proceso (validación del registro contra el esquema, fallo SOAP, cadena ilegible, bloqueo ocupado, certificado…): `verifactu_error = 'Exception: {mensaje}'` y `verifactu_ultima_salida = 'VeriFactu Exception: {mensaje}'`. Si la factura no tiene huella, el estado pasa a «Error»; si ya tiene un registro aceptado por la AEAT (por ejemplo, falla una baja o una subsanación posterior), conserva su estado. `verifactu_csv_factura` y `verifactu_huella` no se tocan nunca desde la 2.2.2 (hasta la 2.2.1 se vaciaban). Aviso `VERIFACTU_EXCEPTION` («Error VeriFactu: %s»).
 
 ## `RechazoPrevio` y subsanación
 
@@ -128,7 +128,7 @@ El registro de alta admite dos indicadores relacionados con envíos anteriores:
 | `Subsanacion` | `S` | `Invoice::setAsCorrection(true)`; lo activa `VerifactuInvoice::createSubsanacion()`, que es lo que usa la acción `Mod` («Enviar Modificación») |
 | `RechazoPrevio` | `S`: la AEAT rechazó antes el registro; `X`: el registro nunca llegó a la AEAT | `Invoice::setAsPreviousRejection(true)` → `S`; `setAsPreviousRejection(null)` → `X`; `false` lo elimina. Activarlo implica `Subsanacion = 'S'` |
 
-Hasta la 1.0.x el módulo transmitía siempre `X`; desde la 2.0.0 (PR #38) la biblioteca distingue ambos valores conforme a `RechazoPrevioType` del esquema, y `tests/PriorRejectionTest.php` lo comprueba. En el flujo de la 2.2.1, `handleInvoiceCreationOrSubsanation()` llama a `createSubsanacion($ref, $fecha, $nif, $nombre)` sin quinto parámetro, cuyo valor por defecto es `false`: la subsanación enviada con «Enviar Modificación» lleva `Subsanacion = 'S'` y **no incluye** `RechazoPrevio`.
+Hasta la 1.0.x el módulo transmitía siempre `X`; desde la 2.0.0 (PR #38) la biblioteca distingue ambos valores conforme a `RechazoPrevioType` del esquema, y `tests/PriorRejectionTest.php` lo comprueba. En el flujo de la 2.2.2, `handleInvoiceCreationOrSubsanation()` llama a `createSubsanacion($ref, $fecha, $nif, $nombre)` sin quinto parámetro, cuyo valor por defecto es `false`: la subsanación enviada con «Enviar Modificación» lleva `Subsanacion = 'S'` y **no incluye** `RechazoPrevio`.
 
 En las anulaciones, la clase `Cancellation` usa indicadores distintos, elegidos con el desplegable «tipo de anulación»:
 
@@ -144,7 +144,7 @@ Véase [[Anulación de facturas|Anulacion-de-facturas]].
 
 `processCancellationResponse()` aplica la misma regla de aceptación:
 
-- **Aceptada:** estado «Anulada» (`badge-status6`, clave `VERIFACTU_STATUS_ANULADA`), `verifactu_csv_factura = CSV`, `verifactu_error` vacío, `verifactu_id_factura` con el `IDFactura` devuelto, `verifactu_tipo_operacion` si llega, `verifactu_fecha_hora_generacion = TimestampPresentacion` y `verifactu_ultima_salida` con la respuesta completa en JSON.
+- **Aceptada:** estado «Anulada» (`badge-status6`, clave `VERIFACTU_STATUS_ANULADA`, traducida desde la 2.2.2), `verifactu_csv_factura = CSV`, `verifactu_error` vacío, `verifactu_id_factura` con el `IDFactura` devuelto, `verifactu_tipo_operacion` si llega, `verifactu_fecha_hora_generacion = TimestampPresentacion` y `verifactu_ultima_salida` con la respuesta completa en JSON.
 - **Rechazada:** mensaje `Error in VERIFACTU cancellation - Status: … - Record Status: … - Code: … - Description: …`; el estado se guarda como texto `Error` o `Incorrecto`. Si la respuesta indica que el registro duplicado ya está anulado (`RegistroDuplicado.EstadoRegistroDuplicado = 'Anulada'`), se considera éxito y se pone el badge «Anulada».
 - **Sin respuesta:** `verifactu_error = 'No response received from server'` y estado `Error`.
 
@@ -161,7 +161,7 @@ Tras cada envío (alta, subsanación o anulación) se llama a `registerAEATWaitT
 | Identificación devuelta por la AEAT | `verifactu_id_factura`, en JSON | Pestaña VeriFactu; se usa para la consulta específica de la factura |
 | Resumen de la última respuesta | `verifactu_ultima_salida` («Última respuesta») | Ficha y pestaña VeriFactu |
 | Respuesta completa de una anulación | `verifactu_ultima_salida`, en JSON | Pestaña VeriFactu |
-| XML SOAP real (petición y respuesta) | Solo en memoria, en el búfer de traza de `SoapClient` (`captureTrace()`, `getDebugInfo()`) | No se persiste ni se muestra en la interfaz de la 2.2.1 |
+| XML SOAP real (petición y respuesta) | Solo en memoria, en el búfer de traza de `SoapClient` (`captureTrace()`, `getDebugInfo()`) | No se persiste ni se muestra en la interfaz de la 2.2.2 |
 | Trazas de proceso | Registro de Dolibarr (`dol_syslog`), prefijo `VERIFACTU` | Véase [[Registro y depuración|Registro-y-depuracion]] |
 
 El módulo no escribe ficheros XML ni de respuesta en disco: las únicas escrituras en disco del flujo de envío son los esquemas WSDL/XSD y los ficheros PEM del certificado.

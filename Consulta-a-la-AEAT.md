@@ -65,7 +65,7 @@ La consulta siempre lleva `PeriodoImputacion`. Cuando se indica una referencia, 
 
 Los importes salen siempre del `Desglose` que devuelve la AEAT, no de Dolibarr. Las entradas del desglose sin `TipoImpositivo` (exentas o no sujetas) se omiten de las sumas. Al pie se muestra una fila de totales de la página. Si no hay registros aparece «Sin resultados» (`NO_RECORDS_FOUNDS`).
 
-> **Nota:** el README describe filtros por rango de fechas y por contraparte. En la versión 2.2.1 la pantalla ofrece periodo, referencia, NIF y nombre; el rango de fechas lo usa internamente la consulta por factura concreta.
+> **Nota:** el README describe filtros por rango de fechas y por contraparte. En la versión 2.2.2 la pantalla ofrece periodo, referencia, NIF y nombre; el rango de fechas lo usa internamente la consulta por factura concreta.
 
 ## El bloque «Datos en la AEAT» de la pestaña VeriFactu
 

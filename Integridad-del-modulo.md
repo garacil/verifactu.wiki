@@ -34,7 +34,7 @@ Qué hace:
     "message": "Integrity hash calculated successfully",
     "hash": "74e8bf5d6304e9ac107bc98ce4f77d72bc0b8ff0a3faed9846c210cbc7a72890",
     "module": "verifactu",
-    "version": "2.2.1",
+    "version": "2.2.2",
     "timestamp": 1789842504,
     "domain": "dolibarr.ejemplo.es",
     "directory": "verifactu",
@@ -54,7 +54,7 @@ Qué hace:
 | Campo | Origen |
 |---|---|
 | `hash` | `calculateVerifactuIntegrityChecksums()` |
-| `version` | `$this->version` del descriptor (`2.2.1`) |
+| `version` | `$this->version` del descriptor (`2.2.2`) |
 | `timestamp` | `time()` en el momento de la llamada |
 | `domain` | `getVerifactuDomain()`: `HTTP_HOST`, `SERVER_NAME` o `localhost` |
 | `directory` | `basename(__DIR__)` |

@@ -1,6 +1,6 @@
 # Requisitos
 
-Esta página recoge lo que necesita el servidor para que el módulo VeriFactu para Dolibarr (versión 2.2.1) se active y funcione: versión de Dolibarr y de PHP, extensiones, motor de base de datos, OpenSSL, funciones de PHP que algunos alojamientos desactivan, conectividad con la AEAT y certificado digital. Cada requisito indica dónde lo comprueba o lo usa el código, para que puedas cotejarlo en tu instalación.
+Esta página recoge lo que necesita el servidor para que el módulo VeriFactu para Dolibarr (versión 2.2.2) se active y funcione: versión de Dolibarr y de PHP, extensiones, motor de base de datos, OpenSSL, funciones de PHP que algunos alojamientos desactivan, conectividad con la AEAT y certificado digital. Cada requisito indica dónde lo comprueba o lo usa el código, para que puedas cotejarlo en tu instalación.
 
 ## Resumen
 

@@ -1,6 +1,6 @@
 # Multiempresa
 
-El módulo VeriFactu para Dolibarr funciona con el módulo Multicompany tratando **cada entidad como un obligado tributario distinto**, con su propia configuración, su propio certificado, su propia cadena de huellas y su propia cola de reintentos. Esta página explica cómo se consigue ese aislamiento en el código (versión 2.2.1), las comprobaciones que evitan configuraciones incompatibles (NIF repetido, numeración compartida), cómo se identifica cada instalación ante la AEAT, cómo activar y configurar el módulo entidad por entidad y qué limitaciones quedan.
+El módulo VeriFactu para Dolibarr funciona con el módulo Multicompany tratando **cada entidad como un obligado tributario distinto**, con su propia configuración, su propio certificado, su propia cadena de huellas y su propia cola de reintentos. Esta página explica cómo se consigue ese aislamiento en el código (versión 2.2.2), las comprobaciones que evitan configuraciones incompatibles (NIF repetido, numeración compartida), cómo se identifica cada instalación ante la AEAT, cómo activar y configurar el módulo entidad por entidad y qué limitaciones quedan.
 
 ## Principio: una entidad, un obligado tributario
 
@@ -120,7 +120,7 @@ Es un aviso, no un bloqueo: el módulo no puede corregir la configuración de Mu
 NumeroInstalacion = <dolibarr_main_instance_unique_id>_<id_entidad>   (recortado a 100 caracteres)
 ```
 
-`$dolibarr_main_instance_unique_id` es el identificador único de la instalación definido en `conf/conf.php`, común a todas las entidades; el sufijo `_<entidad>` distingue cada obligado dentro de la misma instalación de Dolibarr. Los demás campos del bloque `SistemaInformatico` (`NombreSistemaInformatico = Dolibarr Verifactu Module`, `IdSistemaInformatico = DV`, `Version = 2.2.1`, `TipoUsoPosibleSoloVerifactu = S`, `TipoUsoPosibleMultiOT = N`, `IndicadorMultiplesOT = N`) son los mismos para todas las entidades.
+`$dolibarr_main_instance_unique_id` es el identificador único de la instalación definido en `conf/conf.php`, común a todas las entidades; el sufijo `_<entidad>` distingue cada obligado dentro de la misma instalación de Dolibarr. Los demás campos del bloque `SistemaInformatico` (`NombreSistemaInformatico = Dolibarr Verifactu Module`, `IdSistemaInformatico = DV`, `Version = 2.2.2`, `TipoUsoPosibleSoloVerifactu = S`, `TipoUsoPosibleMultiOT = N`, `IndicadorMultiplesOT = N`) son los mismos para todas las entidades.
 
 La página de declaración responsable calcula un identificador de instalación distinto, `generarIdInstalacion()`, a partir del id del sistema, la versión, el nombre y NIF de la empresa y el nombre del servidor; ese valor es informativo y no es el que viaja a la AEAT.
 

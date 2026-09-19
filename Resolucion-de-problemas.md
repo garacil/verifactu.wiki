@@ -1,6 +1,6 @@
 # Resolución de problemas
 
-Guía por síntomas para diagnosticar y resolver los fallos más habituales del módulo VeriFactu para Dolibarr (versión 2.2.1). Cada apartado indica qué se ve en pantalla, cuál es la causa, dónde mirar (registros y campos de la factura) y qué hacer. Si el mensaje que buscas no está aquí, consulta la tabla de [[códigos de error|Codigos-de-error]] y, para activar la traza detallada, [[Registro y depuración|Registro-y-depuracion]].
+Guía por síntomas para diagnosticar y resolver los fallos más habituales del módulo VeriFactu para Dolibarr (versión 2.2.2). Cada apartado indica qué se ve en pantalla, cuál es la causa, dónde mirar (registros y campos de la factura) y qué hacer. Si el mensaje que buscas no está aquí, consulta la tabla de [[códigos de error|Codigos-de-error]] y, para activar la traza detallada, [[Registro y depuración|Registro-y-depuracion]].
 
 ## Antes de empezar: dónde mirar
 
@@ -60,7 +60,7 @@ PHP Fatal error:  Uncaught Error: Call to undefined function dol_get_first_day()
 
 1. Comprobar que están cargadas las extensiones que el módulo necesita: `soap`, `openssl`, `gd`, `mbstring` y `json`. Si falta SOAP, el módulo lo avisa con el texto «La extensión SOAP no está instalada. Instálela y reinicie el servidor web.» (`SOAP_EXTENSION_NOT_INSTALLED`).
 2. Comprobar la versión del módulo: si es anterior a la 2.0.0 y el error habla de `QRGenerator::renderQrCode()`, es el fallo de la issue #32; actualizar.
-3. Si el error está en un fichero del módulo y la versión es la 2.2.1, abrir una incidencia con la traza (véase [[Registro y depuración|Registro-y-depuracion]]).
+3. Si el error está en un fichero del módulo y la versión es la 2.2.2, abrir una incidencia con la traza (véase [[Registro y depuración|Registro-y-depuracion]]).
 
 ## Error SOAP 4118
 
@@ -291,7 +291,9 @@ Más detalle en [[Código QR|Codigo-QR]] y [[Plantilla PDF verifactu|Plantilla-P
 
 ## Aparece una clave de traducción en lugar de un mensaje
 
-Algunas rutas del código usan claves que no están definidas en los ficheros de idioma, de modo que Dolibarr muestra la clave en bruto. Su significado es el de la clave equivalente que sí existe:
+**Corregido en la 2.2.2.** Hasta la 2.2.1 algunas rutas del código usaban claves que no estaban definidas en los ficheros de idioma, y los textos de la validación masiva solo existían en español e inglés, de modo que Dolibarr mostraba la clave en bruto. La 2.2.2 define todas esas claves en los cinco idiomas y `tests/LanguageKeysTest.php` comprueba que cualquier clave del módulo que pida el código existe y tiene texto en todos ellos. Si ves una clave en mayúsculas, comprueba primero la versión instalada; si es la 2.2.2 o posterior, abre una incidencia indicando la clave y la pantalla.
+
+En versiones anteriores, el significado de cada clave es el de su equivalente:
 
 | Clave que se ve | Significado |
 |---|---|
@@ -306,7 +308,7 @@ Algunas rutas del código usan claves que no están definidas en los ficheros de
 | `verifactu_FACTURA_Simplificada`, `verifactu_SIMPLIFIED_INVOICE_CUSTOMER` | Título «Factura simplificada» / destinatario de factura simplificada en el PDF |
 | `ERROR_FETCHING_INVOICE` | No se pudo recargar la factura antes de enviarla |
 
-No afectan al envío; son solo textos. Si te molestan, puedes añadir esas claves en `langs/es_ES/verifactu.lang` o proponer el cambio como se explica en [[Desarrollo y contribución|Desarrollo-y-contribucion]].
+No afectan al envío; son solo textos. La solución es actualizar a la 2.2.2.
 
 ## Otros mensajes frecuentes
 

@@ -1,6 +1,6 @@
 # Validación masiva
 
-Cuando se seleccionan varias facturas en borrador en un listado y se aplica la acción masiva **Validar**, el módulo intercepta la acción estándar de Dolibarr y la sustituye por su propio procesamiento: una transacción independiente por factura, orden cronológico ascendente, detección de fechas anteriores a la última factura encadenada y mensajes de resumen propios. La interceptación vive en `ActionsVerifactu::doActions()` (`class/actions_verifactu.class.php`) y el diálogo de confirmación de fechas en `views/list.facture.php`. Se introdujo en la 1.0.4 y se mantiene en la 2.2.1.
+Cuando se seleccionan varias facturas en borrador en un listado y se aplica la acción masiva **Validar**, el módulo intercepta la acción estándar de Dolibarr y la sustituye por su propio procesamiento: una transacción independiente por factura, orden cronológico ascendente, detección de fechas anteriores a la última factura encadenada y mensajes de resumen propios. La interceptación vive en `ActionsVerifactu::doActions()` (`class/actions_verifactu.class.php`) y el diálogo de confirmación de fechas en `views/list.facture.php`. Se introdujo en la 1.0.4 y se mantiene en la 2.2.2.
 
 ## Por qué se intercepta
 

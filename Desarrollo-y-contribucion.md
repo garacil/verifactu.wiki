@@ -1,6 +1,6 @@
 # Desarrollo y contribución
 
-Guía para quien quiera modificar el módulo VeriFactu para Dolibarr (2.2.1), proponer correcciones o redistribuirlo: cómo montar un entorno de desarrollo, dónde vive cada cosa y dónde añadir funciones, hooks, triggers o páginas, las convenciones que sigue el proyecto en ramas, commits, pruebas y registro de cambios, cómo abrir issues y PR útiles, y qué implica la licencia GPL-3.0-or-later al redistribuir.
+Guía para quien quiera modificar el módulo VeriFactu para Dolibarr (2.2.2), proponer correcciones o redistribuirlo: cómo montar un entorno de desarrollo, dónde vive cada cosa y dónde añadir funciones, hooks, triggers o páginas, las convenciones que sigue el proyecto en ramas, commits, pruebas y registro de cambios, cómo abrir issues y PR útiles, y qué implica la licencia GPL-3.0-or-later al redistribuir.
 
 ## Entorno de desarrollo
 
@@ -75,7 +75,7 @@ Copia el bloque de carga de `main.inc.php` de cualquier fichero de `views/`, car
 
 ### Añadir un texto
 
-Toda cadena visible pasa por `$langs->trans('CLAVE')` y la clave se añade a los **cinco** ficheros de `langs/`. Antes de crear una clave nueva comprueba si ya existe una equivalente: hay varias claves heredadas en español que el código sigue usando y que no están definidas (véase la tabla de [[Resolución de problemas|Resolucion-de-problemas]]); reutilizar la clave existente o definir la que falta es una contribución bienvenida.
+Toda cadena visible pasa por `$langs->trans('CLAVE')` y la clave se añade a los **cinco** ficheros de `langs/`. Antes de crear una clave nueva comprueba si ya existe una equivalente: el código conserva algunos nombres heredados en español (`VERIFACTU_STATUS_ANULADA`, `SOCIETE_HAVE_INVOICES_NOT_*`…) que desde la 2.2.2 están definidos como alias de su clave en inglés, al final de cada fichero de idioma. `tests/LanguageKeysTest.php` falla si el código pide una clave del módulo que no existe, o que está vacía, en alguno de los cinco idiomas, así que un texto nuevo sin traducir no pasa la suite.
 
 ### Tocar la biblioteca
 

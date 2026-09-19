@@ -1,6 +1,6 @@
 # Marco normativo
 
-Orientación sobre las normas que regulan VeriFactu y sobre cómo el módulo VeriFactu para Dolibarr (2.2.1) las aplica: qué es un sistema VERI*FACTU, qué es un registro de facturación, qué son la huella, el encadenamiento y el QR tributario, qué exige la declaración responsable, y qué artículos concretos cita el código. Se indica también lo que el módulo no hace.
+Orientación sobre las normas que regulan VeriFactu y sobre cómo el módulo VeriFactu para Dolibarr (2.2.2) las aplica: qué es un sistema VERI*FACTU, qué es un registro de facturación, qué son la huella, el encadenamiento y el QR tributario, qué exige la declaración responsable, y qué artículos concretos cita el código. Se indica también lo que el módulo no hace.
 
 > **Aviso:** esta página es una orientación técnica para entender el módulo. No sustituye al texto de las normas ni al criterio de un asesor fiscal. Las fechas y umbrales que se mencionan son los que el módulo lleva incorporados; compruébalos siempre en las fuentes oficiales, la sede electrónica de la AEAT (https://sede.agenciatributaria.gob.es) y el BOE (https://www.boe.es), porque pueden cambiar.
 

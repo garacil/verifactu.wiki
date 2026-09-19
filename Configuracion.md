@@ -1,6 +1,6 @@
 # Configuración
 
-Esta página documenta todas las opciones de la pantalla de configuración del módulo (`admin/setup.php`) en la versión 2.2.1, las constantes que hay detrás de cada una, su valor por defecto y su efecto, el cambio entre entorno de pruebas y producción, el envío directo al validar, el tiempo de espera que impone la AEAT y los avisos que la pantalla puede mostrar. También recoge las constantes que el módulo crea o lee pero que no aparecen en el formulario.
+Esta página documenta todas las opciones de la pantalla de configuración del módulo (`admin/setup.php`) en la versión 2.2.2, las constantes que hay detrás de cada una, su valor por defecto y su efecto, el cambio entre entorno de pruebas y producción, el envío directo al validar, el tiempo de espera que impone la AEAT y los avisos que la pantalla puede mostrar. También recoge las constantes que el módulo crea o lee pero que no aparecen en el formulario.
 
 ## Acceso a la pantalla
 
@@ -71,7 +71,7 @@ Visible solo cuando la configuración básica está completa (`AdditionalConfig`
 | Etiqueta | Constante | Valor por defecto | Significado y efecto |
 |---|---|---|---|
 | Modo de operación | `VERIFACTU_MODE` | `verifactu` | Desplegable con una única opción, «Verifactu». El texto de ayuda indica que el modo NO-VeriFactu está en desarrollo. Se copia al campo `verifactu_modo` de cada factura |
-| NIF del representante | `VERIFACTU_HOLDER_REPRESENTATIVE_NIF` | Se propone `$mysoc->idprof2` | Se guarda en `llx_const`. En la 2.2.1 ningún otro fichero del módulo lo lee: no se transmite a la AEAT |
+| NIF del representante | `VERIFACTU_HOLDER_REPRESENTATIVE_NIF` | Se propone `$mysoc->idprof2` | Se guarda en `llx_const`. En la 2.2.2 ningún otro fichero del módulo lo lee: no se transmite a la AEAT |
 | Información del entorno | (solo lectura) | — | «Producción (Forzado)» si `VERIFACTU_FORCE_PRODUCTION_ENVIRONMENT` está activa; «Producción» si `getEnvironment()` ya devuelve producción por fecha; o «Pruebas (Producción obligatoria desde 1 enero 2027 / 1 julio 2027)» |
 | Tipo de certificado | `VERIFACTU_CERT_TYPE` | `normal` | `normal` («Compatible con todos los certificados (recomendado)») o `sello` («Solo certificados empresariales de sello»). Elige el servidor de la AEAT: `www1`/`prewww1` con `normal`, `www10`/`prewww10` con `sello` (`OpenAEAT\Billing\Config`). La ayuda añade: «Si obtiene errores "no XML document" en consultas, use 'normal'» |
 
@@ -135,7 +135,7 @@ Ambos piden confirmación (`ConfirmSwitchToProduction` / `ConfirmSwitchToTest`).
 
 > **Importante:** «Cambiar a pruebas» solo borra la constante que fuerza producción. A partir de la fecha de transición de tu tipo de empresa, `getEnvironment()` devuelve producción por calendario y el módulo no ofrece forma de volver a pruebas.
 
-La API REST expone lo mismo: `POST /api/index.php/verifactu/toProduction` y `POST /api/index.php/verifactu/toTest` (`class/api_verifactu.class.php`). Véase [[API REST|API-REST]] y, para los servidores de cada entorno, [[Conexión SOAP y entornos|Conexion-SOAP-y-entornos]].
+La API REST expone lo mismo: `POST /api/index.php/verifactuapi/toProduction` y `POST /api/index.php/verifactuapi/toTest` (`class/api_verifactu.class.php`), que desde la 2.2.2 exigen la clave de API de un administrador. Véase [[API REST|API-REST]] y, para los servidores de cada entorno, [[Conexión SOAP y entornos|Conexion-SOAP-y-entornos]].
 
 ## Envío directo al validar
 
@@ -200,7 +200,7 @@ Los datos del bloque `SistemaInformatico` no se configuran en esta pantalla. `ge
 | `NIF` | NIF configurado | `VERIFACTU_HOLDER_NIF` |
 | `NombreSistemaInformatico` | `Dolibarr Verifactu Module` | `conf/declaracion_responsable.conf.php`, clave `nombre_sistema_informatico` (máximo 30 caracteres) |
 | `IdSistemaInformatico` | `DV` | Misma fuente, clave `id_sistema_informatico` (máximo 2 caracteres) |
-| `Version` | `2.2.1` | Misma fuente, clave `version` (máximo 50 caracteres) |
+| `Version` | `2.2.2` | Misma fuente, clave `version` (máximo 50 caracteres) |
 | `NumeroInstalacion` | `<dolibarr_main_instance_unique_id>_<entidad>`, recortado a 100 caracteres | `conf.php` y `$conf->entity` |
 | `TipoUsoPosibleSoloVerifactu` | `S` | Fijo |
 | `TipoUsoPosibleMultiOT` | `N` | Fijo |

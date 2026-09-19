@@ -12,19 +12,19 @@ Los tres ficheros que compara el flujo, con el patrón exacto que busca (`sed`, 
 
 | Fichero | Línea | Patrón que lee el flujo |
 |---|---|---|
-| `core/modules/modVerifactu.class.php` | `$this->verifactu_version = '2.2.1';` | `verifactu_version = '([0-9.]*)'` |
-| `conf/declaracion_responsable.conf.php` | `'version' => '2.2.1',` en `$declaracionResponsable['sistema']` | `'version' => '([0-9.]*)',` |
-| `lib/functions/functions.configuration.php` | `'version' => '2.2.1',` en los valores por defecto de `getDeclaredSystemIdentity()` | `'version' => '([0-9.]*)',` |
+| `core/modules/modVerifactu.class.php` | `$this->verifactu_version = '2.2.2';` | `verifactu_version = '([0-9.]*)'` |
+| `conf/declaracion_responsable.conf.php` | `'version' => '2.2.2',` en `$declaracionResponsable['sistema']` | `'version' => '([0-9.]*)',` |
+| `lib/functions/functions.configuration.php` | `'version' => '2.2.2',` en los valores por defecto de `getDeclaredSystemIdentity()` | `'version' => '([0-9.]*)',` |
 
 Además, aunque el flujo no los compare, deben actualizarse a la vez:
 
 | Fichero | Campo | Formato |
 |---|---|---|
-| `core/modules/modVerifactu.class.php` | `$this->version = '2.2.1';` (la que muestra Dolibarr en la lista de módulos) | `X.Y.Z` |
+| `core/modules/modVerifactu.class.php` | `$this->version = '2.2.2';` (la que muestra Dolibarr en la lista de módulos) | `X.Y.Z` |
 | `core/modules/modVerifactu.class.php` | `$this->verifactu_version_date = '19/09/2026';` | `DD/MM/AAAA` |
 | `conf/declaracion_responsable.conf.php` | `'fecha_version' => '2026-09-19',` | `AAAA-MM-DD` |
-| `README.md` | `- **Versión**: 2.2.1` en «Información del Módulo» | |
-| `README.md` | Entrada `### v2.2.1 (2026-09-19)` en «Registro de Cambios» | Encabezado exacto, con `v` delante y la fecha entre paréntesis |
+| `README.md` | `- **Versión**: 2.2.2` en «Información del Módulo» | |
+| `README.md` | Entrada `### v2.2.2 (2026-09-19)` en «Registro de Cambios» | Encabezado exacto, con `v` delante y la fecha entre paréntesis |
 
 > **Importante:** `getDeclaredSystemIdentity()` lee la versión de la declaración responsable y solo usa su valor por defecto si el fichero de declaración no es legible. Aun así, el flujo exige que los tres coincidan: el respaldo nunca debe quedar atrás.
 

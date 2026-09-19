@@ -76,7 +76,7 @@ La vista usa la rejilla estándar de Dolibarr: un tercio a la izquierda para los
 
 ### Lo que el panel no muestra
 
-El fichero de idioma contiene las claves `VERIFACTU_STAT_TOTAL_SENT`, `VERIFACTU_STAT_SENT_OK`, `VERIFACTU_STAT_WITH_ERRORS` y `VERIFACTU_STAT_BY_YEAR`, y el código calcula `$totalSent` (suma de la consulta 1), pero la versión 2.2.1 no pinta indicadores numéricos con esos títulos ni un gráfico anual.
+El fichero de idioma contiene las claves `VERIFACTU_STAT_TOTAL_SENT`, `VERIFACTU_STAT_SENT_OK`, `VERIFACTU_STAT_WITH_ERRORS` y `VERIFACTU_STAT_BY_YEAR`, y el código calcula `$totalSent` (suma de la consulta 1), pero la versión 2.2.2 no pinta indicadores numéricos con esos títulos ni un gráfico anual.
 
 ## La corrección de la versión 2.2.1
 

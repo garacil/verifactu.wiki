@@ -1,6 +1,6 @@
 # Flujo de validación y envío
 
-Esta página recorre, paso a paso, lo que ocurre desde que se pulsa **Validar** en una factura de cliente hasta que el registro de facturación queda enviado a la AEAT (o marcado como pendiente, o la factura devuelta a borrador). El módulo se engancha en tres puntos del núcleo de Dolibarr: los *hooks* de la ficha de factura (`class/actions_verifactu.class.php`), el trigger de negocio `BILL_VALIDATE` (`core/triggers/interface_999_modVerifactu_VerifactuTriggers.class.php`) y la función orquestadora `execVERIFACTUCall()` (`lib/functions/functions.submission.php`). El comportamiento descrito corresponde a la versión 2.2.1.
+Esta página recorre, paso a paso, lo que ocurre desde que se pulsa **Validar** en una factura de cliente hasta que el registro de facturación queda enviado a la AEAT (o marcado como pendiente, o la factura devuelta a borrador). El módulo se engancha en tres puntos del núcleo de Dolibarr: los *hooks* de la ficha de factura (`class/actions_verifactu.class.php`), el trigger de negocio `BILL_VALIDATE` (`core/triggers/interface_999_modVerifactu_VerifactuTriggers.class.php`) y la función orquestadora `execVERIFACTUCall()` (`lib/functions/functions.submission.php`). El comportamiento descrito corresponde a la versión 2.2.2.
 
 ## Visión general
 
@@ -58,7 +58,7 @@ El hook `dolGetButtonAction()` intercepta los botones de la ficha (`contexto inv
 
 Ninguna de las tres se aplica si la factura viene de TakePOS (`module_source == 'takepos'`) o si el tercero tiene marcado el campo adicional `verifactu_factura_simplificada = 1`. Si hay errores, el botón se sustituye por un `<span class="butActionRefused">` cuyo *tooltip* concatena todos los motivos, y la URL pasa a `action=view`. Las mismas tres comprobaciones se repiten dentro del trigger, por lo que tampoco se pueden sortear validando desde otra vía.
 
-> **Nota:** los textos previstos para estos avisos están en `langs/es_ES/verifactu.lang` bajo las claves `VERIFACTU_INVOICE_CANNOT_BE_VALID_*` (por ejemplo «Factura %s: CIF/NIF del cliente obligatorio para VeriFactu»). El código solicita las claves con la grafía `CAN_NOT`; si el aviso aparece como clave sin traducir, esa es la causa.
+> **Nota:** el texto de estos avisos es, por ejemplo, «Factura %s: CIF/NIF del cliente obligatorio para VeriFactu». El código pide las claves con la grafía `CAN_NOT` y los ficheros de idioma las definían como `CANNOT`; hasta la 2.2.1 el aviso aparecía como clave sin traducir. Desde la 2.2.2 ambas grafías están definidas en los cinco idiomas.
 
 ### Fecha forzada, referencia definitiva y texto de confirmación
 
@@ -152,7 +152,7 @@ Se avisa con `VERIFACTU_PENDING_SUBMISSION_INFO` («La factura %s se ha validado
 6. **`VerifactuManager`** se instancia con NIF, nombre, entorno, servicio `verifactu`, configuración del sistema y `VERIFACTU_CERT_TYPE` (`normal` por defecto). Los esquemas WSDL/XSD se toman de la subcarpeta `schemas` de la carpeta de documentos del módulo para la entidad (`$conf->verifactu->multidir_output[$conf->entity]`, por ejemplo `documents/verifactu/schemas`); si no existen se descargan (véase [[Esquemas WSDL y XSD|Esquemas-WSDL-y-XSD]]).
 7. **Bloqueo de la cadena:** `acquireVerifactuChainLock()`. Si no se obtiene en el tiempo configurado, se lanza la excepción `VERIFACTU_CHAIN_LOCK_BUSY`. El bloqueo se libera en un bloque `finally`, también cuando el envío lanza una excepción. Detalles en [[Encadenamiento y huella|Encadenamiento-y-huella]].
 8. **Despacho:** `Alta` → `handleInvoiceCreationOrSubsanation()`; `Mod` → la misma función con `$isSubsanacion = true`; `Baja` → `handleInvoiceCancellation()` con el tipo `tipo_anulacion` recibido por POST (`normal` por defecto).
-9. **Excepciones:** cualquier excepción (validación del registro contra el esquema, fallo SOAP distinto de 503, cadena ilegible, bloqueo ocupado…) se captura y se guarda con `saveVerifactuErrorData()`: estado «Error» (`badge-status8`), `verifactu_error = 'Exception: …'`, `verifactu_ultima_salida = 'VeriFactu Exception: …'`, fecha de modificación, y se **vacían** `verifactu_csv_factura` y `verifactu_huella`. Se avisa con `VERIFACTU_EXCEPTION` («Error VeriFactu: %s») y se devuelve `false`.
+9. **Excepciones:** cualquier excepción (validación del registro contra el esquema, fallo SOAP distinto de 503, cadena ilegible, bloqueo ocupado…) se captura: el manejador vuelve a leer los campos guardados de la factura y `buildVerifactuExceptionErrorData()` decide qué escribir con `saveVerifactuErrorData()`: siempre `verifactu_error = 'Exception: …'`, `verifactu_ultima_salida = 'VeriFactu Exception: …'` y la fecha de modificación; el estado «Error» (`badge-status8`) solo si la factura no tiene huella, es decir, si la AEAT nunca aceptó un registro suyo. La huella y el CSV **no se tocan nunca** (hasta la 2.2.1 se vaciaban, lo que en una baja o subsanación fallida borraba el registro de un alta aceptada). Se avisa con `VERIFACTU_EXCEPTION` («Error VeriFactu: %s») y se devuelve `false`.
 
 ## Construcción del registro de alta
 

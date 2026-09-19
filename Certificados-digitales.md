@@ -42,7 +42,7 @@ Lo que ocurre a continuación, en orden:
 
 La tabla informativa muestra: **Nombre** (`CN` del sujeto), **Documento** (`serialNumber` del sujeto, donde las autoridades españolas suelen incluir el NIF), **Organización**, **Emisor**, **País**, **Válido desde/hasta**, **Número de serie**, **Algoritmo de firma**, **Clave pública** (tipo y bits), huellas **SHA1** y **SHA256** y los **usos permitidos** (Digital Signature, Non Repudiation, Key Encipherment), con una insignia «Valid»/«Invalid» según las fechas.
 
-> **Nota:** la cabecera de esta página describe la extracción como «Extracción de clave pública y registro en servidor» y la información de la pantalla habla de una clave pública remota. En la 2.2.1 no se envía nada a ningún servidor externo: el certificado se procesa y se guarda solo en la instalación.
+> **Nota:** la cabecera de esta página describe la extracción como «Extracción de clave pública y registro en servidor» y la información de la pantalla habla de una clave pública remota. En la 2.2.2 no se envía nada a ningún servidor externo: el certificado se procesa y se guarda solo en la instalación.
 
 ## Página alternativa `uploadcertificates.php`
 
@@ -168,7 +168,7 @@ El fichero de idioma advierte: «Certificados personales (AC FNMT) pueden tener 
 ## Certificado de representante e identidad fiscal
 
 - El módulo **no coteja** el NIF que figura en el certificado (`serialNumber` del sujeto, mostrado como «Documento» en la tabla informativa) con `VERIFACTU_HOLDER_NIF`. La coherencia entre el certificado con el que se firma la conexión y el obligado tributario declarado es responsabilidad de quien configura el módulo.
-- `VERIFACTU_HOLDER_REPRESENTATIVE_NIF` («NIF del representante») se guarda desde la configuración, pero en la 2.2.1 ningún fichero del módulo lo lee ni lo transmite.
+- `VERIFACTU_HOLDER_REPRESENTATIVE_NIF` («NIF del representante») se guarda desde la configuración, pero en la 2.2.2 ningún fichero del módulo lo lee ni lo transmite.
 - Un mismo certificado puede usarse en varias entidades de Multicompany: la 2.2.0 descartó bloquear la reutilización de la huella del certificado porque un representante o colaborador social puede firmar legítimamente por varios obligados.
 - Lo que sí está bloqueado es el **NIF del obligado** una vez existe una huella (`VERIFACTU_TAX_IDENTITY_LOCKED`); el mensaje recuerda que «El certificado sí se puede sustituir», que es lo que hace falta al renovarlo.
 
