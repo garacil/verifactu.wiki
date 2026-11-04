@@ -89,6 +89,7 @@ Sección `QRConfig` («📱 Código QR»). Estas opciones gobiernan el QR que el
 | Mostrar texto en TPV | `VERIFACTU_QR_SHOW_TEXT_TPV` | `1` | No / Sí | Mismo texto en el ticket de TPV |
 | Tamaño de texto | `VERIFACTU_QR_TEXT_SIZE` | `8` | Campo libre | Tamaño de fuente del texto. Ayuda: «Debe ser igual o mayor que el resto de datos de la factura» |
 | QR en todas las páginas | `VERIFACTU_QR_ALL_PAGES` | No se crea al activar (equivale a `0`) | No / Sí | Si está activo, el QR se repite en cada página; la ayuda recuerda que la especificación oficial es solo la primera |
+| Herramienta para normalizar PDF | `VERIFACTU_PDF_NORMALIZER` | Vacía | Campo libre | Solo interviene cuando el PDF no se puede reimportar para estamparle el QR. Vacía: busca `gs` o `qpdf` en el servidor; una ruta fija cuál usar; `off` lo desactiva. Desde la 2.2.4 |
 
 Detalle del contenido y la URL del QR en [[Código QR|Codigo-QR]]; de la plantilla, en [[Plantilla PDF verifactu|Plantilla-PDF-verifactu]]; del ticket, en [[TakePOS|TakePOS]].
 

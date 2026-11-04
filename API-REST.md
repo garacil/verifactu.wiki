@@ -71,7 +71,7 @@ Método `getIntegrity()`. Calcula el hash global del módulo con `calculateVerif
     "message": "Integrity hash calculated successfully",
     "hash": "74e8bf5d6304e9ac107bc98ce4f77d72bc0b8ff0a3faed9846c210cbc7a72890",
     "module": "verifactu",
-    "version": "2.2.2",
+    "version": "2.2.4",
     "timestamp": 1789842504,
     "directory": "verifactu",
     "domain": "dolibarr.ejemplo.es"

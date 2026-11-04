@@ -6,6 +6,8 @@ Resumen de todas las versiones publicadas del módulo VeriFactu para Dolibarr, d
 
 | Versión | Fecha | Tipo | Etiqueta / release | Resumen |
 |---|---|---|---|---|
+| 2.2.4 | 2026-11-03 | Parche | [2.2.4](https://github.com/garacil/verifactu/releases/tag/2.2.4) | QR que no llegaba al PDF con Crabe; rechazo 4102 en facturas antiguas; estado del listado en Dolibarr 20 y posteriores |
+| 2.2.3 | 2026-09-24 | Parche | [2.2.3](https://github.com/garacil/verifactu/releases/tag/2.2.3) | Fecha de operación transmitida a la AEAT; ficha de factura plegada; listados sin 16 columnas vacías |
 | 2.2.2 | 2026-09-19 | Parche | [2.2.2](https://github.com/garacil/verifactu/releases/tag/2.2.2) | API REST protegida; la excepción ya no borra la huella; claves de idioma completas |
 | 2.2.1 | 2026-09-19 | Parche | [2.2.1](https://github.com/garacil/verifactu/releases/tag/2.2.1) | Error 500 en la página principal del módulo |
 | 2.2.0 | 2026-09-19 | Menor | [2.2.0](https://github.com/garacil/verifactu/releases/tag/2.2.0) | Anulación como primer registro; NIF único entre entidades; aviso de numeración compartida |
@@ -17,7 +19,28 @@ Resumen de todas las versiones publicadas del módulo VeriFactu para Dolibarr, d
 | 1.0.2 | 2025-12-12 | Parche | [1.0.2](https://github.com/garacil/verifactu/releases/tag/1.0.2) | Declaración responsable configurable y exportación JSON |
 | 1.0.1 | 2025-12-06 | Parche | sin etiqueta | Gestión de errores en la validación masiva |
 
-Las fechas de la tabla son las del registro de cambios del README; las etiquetas 1.0.2, 1.0.3 y 1.1 se crearon el 2025-12-13, el 2025-12-20 y el 2026-03-06 respectivamente, y las cinco de la serie 2.x el 2026-09-19.
+Las fechas de la tabla son las del registro de cambios del README; las etiquetas 1.0.2, 1.0.3 y 1.1 se crearon el 2025-12-13, el 2025-12-20 y el 2026-03-06 respectivamente, las cinco primeras de la serie 2.x el 2026-09-19, y la 2.2.3 y la 2.2.4 en sus propias fechas.
+
+## v2.2.4 (2026-11-03)
+
+Tres fallos reportados sobre la 2.2.3, cada uno con el diagnóstico ya hecho por quien lo encontró.
+
+- **El QR no llegaba al PDF con la plantilla Crabe** ([issue #55](https://github.com/garacil/verifactu/issues/55), reportada por **[@perey2002](https://github.com/perey2002)**, Sergio Pereiro, Check 4 Cyber SARL-S, con el error del parser aislado y la reproducción hecha). El hook `afterPDFCreation` se dispara con el documento ya escrito, así que hay que reimportarlo para estamparle el QR, y esa reimportación falla en algunos PDF. Ahora se comprueba sobre la instancia que devuelve `pdf_getInstance()` si admite `setSourceFile()` e `importPage()` —preguntar antes por `class_exists('TCPDI')` podía contestar que no, porque es `pdf_getInstance()` quien carga la biblioteca—; el resultado se escribe en un temporal y solo reemplaza al PDF de la factura si está completo; se captura `Throwable` y no solo `Exception`; si la importación falla se reintenta sobre una copia normalizada con Ghostscript o `qpdf`, que no son dependencia del módulo (opción `VERIFACTU_PDF_NORMALIZER`); y si aun así no se consigue, se avisa en pantalla, porque el QR es parte obligatoria de la factura. Véase [[Código QR|Codigo-QR]].
+- **Rechazo 4102 de la AEAT al enviar facturas creadas antes de instalar el módulo** ([issue #54](https://github.com/garacil/verifactu/issues/54), reportada por **[@miguelpicher](https://github.com/miguelpicher)**). El campo que la AEAT señalaba, `BaseImponibleOimporteNoSujeto`, no era el que faltaba: el esquema coloca `CalificacionOperacion` y `OperacionExenta` en un `xs:choice` justo antes, y el registro salía sin ninguno de los dos. Los cuatro parámetros fiscales se resuelven ahora de la factura, del cliente y de los valores por defecto del módulo, por ese orden; si no hay nada se transmite `S1` avisando; si están configurados los dos viaja la exención; y la biblioteca rechaza una línea de desglose sin calificación ni exención, o con ambas, antes de salir a la AEAT. Véase [[Desglose de impuestos|Desglose-de-impuestos]].
+- **Facturas validadas sin cobrar que el listado mostraba como borrador** ([issue #53](https://github.com/garacil/verifactu/issues/53), reportada por **[@jose73wrc](https://github.com/jose73wrc)**, que ya había localizado la inicialización del objeto). `getLibStatut()` lee `$this->status` desde Dolibarr 20 y el listado solo rellenaba `$this->statut`, de modo que con el estado a 0 solo se veían «Borrador» y «Pagada». Se rellenan ambas propiedades. Fallo de presentación: el estado almacenado y el envío nunca estuvieron afectados.
+
+Release: [2.2.4](https://github.com/garacil/verifactu/releases/tag/2.2.4).
+
+## v2.2.3 (2026-09-24)
+
+Atiende la [issue #51](https://github.com/garacil/verifactu/issues/51), propuesta por **[@xabitrigo](https://github.com/xabitrigo)**, y las observaciones sobre la interfaz que planteó en el mismo hilo.
+
+- **Fecha de operación.** La fecha en que se efectúa la operación determina el devengo del IVA, mientras que la de expedición ordena la numeración (Art. 10.1.d del RD 1007/2023, Art. 6.1.f del RD 1619/2012). Se transmite en `FechaOperacion`, tomada de `date_pointoftax`, y **solo cuando difiere de la fecha de expedición**. No interviene en la huella. Hay una opción nueva, **Transmitir la fecha de operación**, desactivada por defecto, que al activarse habilita también `INVOICE_POINTOFTAX_DATE`. Véase [[Fechas y numeración|Fechas-y-numeracion]].
+- **La ficha de factura ya no queda sepultada.** Los separadores de los bloques fiscales se declaraban desplegados y ocupaban 730 px de los 1870 de la página; pasan a declararse plegados (clave `2` del array de opciones, que `showSeparator()` interpreta) y la página baja a 1209 px, conservando la preferencia de quien los despliegue.
+- **Los listados vuelven a caber en la pantalla.** El módulo añadía 16 columnas casi todas vacías, que dejaban la tabla en 8153 px de ancho. Con la visibilidad en negativo —patrón del propio Dolibarr— la columna sigue en el selector pero no aparece marcada: 2190 px y 15 columnas. El distintivo de estado junto al número de factura lo gobierna `VERIFACTU_STATUS_BADGE_ON_REF` (`card` por defecto, `always`, `never`).
+- Una instalación que actualice recibe estos ajustes mediante `alignExtraFieldDisplay()`, porque `addExtraField()` no reescribe un campo que ya existe.
+
+Release: [2.2.3](https://github.com/garacil/verifactu/releases/tag/2.2.3).
 
 ## v2.2.2 (2026-09-19)
 

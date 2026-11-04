@@ -108,6 +108,17 @@ La imagen se pide con `getQrImage($object, 150, 0)`. Cualquier excepción (NIF i
 
 El QR se inserta después de generar el PDF, con TCPDI y el generador de códigos 2D de TCPDF (`write2DBarcode()` con `QRCODE,M`), sea cual sea la plantilla utilizada. Tamaño, posición, textos y páginas se configuran con las constantes `VERIFACTU_QR_*`. Todo el detalle está en [[Plantilla PDF verifactu|Plantilla-PDF-verifactu]].
 
+El hook `afterPDFCreation` se dispara cuando la plantilla ya ha cerrado y escrito el documento, así que el QR solo puede añadirse reimportando ese PDF. Desde la **2.2.4** ese paso está escalonado (`stampQROnPDF()`, `normalizePDF()` en `class/actions_verifactu.class.php`):
+
+1. Se crea la instancia con `pdf_getInstance()` —que es quien carga TCPDI— y se comprueba **sobre ella** si admite `setSourceFile()` e `importPage()`. Antes se preguntaba por `class_exists('TCPDI')` antes de crearla, de modo que la comprobación podía contestar que no aunque la biblioteca estuviera disponible.
+2. El resultado se escribe en un temporal y solo reemplaza al PDF de la factura si existe, empieza por `%PDF-` y no está truncado. Un fallo a mitad de escritura ya no se lleva por delante el documento bueno.
+3. Si la importación falla —hay documentos que el parser de TCPDF no sabe leer y que terminan en `TCPDF_PARSER ERROR: decodeFilterFlateDecode: invalid code`—, se reintenta sobre una copia normalizada con Ghostscript o `qpdf`. Ninguna de las dos es dependencia del módulo: se usan solo en ese segundo intento, con la opción `VERIFACTU_PDF_NORMALIZER`, y donde `exec()` está deshabilitado el reintento no existe.
+4. Si tampoco así se consigue, se avisa en pantalla (`VERIFACTU_PDF_WITHOUT_QR`) y en el registro, porque el QR es parte obligatoria de la factura (Art. 20.1 y 21 de la Orden HAC/1177/2024).
+
+Todo el proceso captura `Throwable` y no solo `Exception`: en PHP 8 un método que no existe es un `Error`, y ese caso interrumpía la generación del documento.
+
+El diagnóstico de este fallo, con la plantilla Crabe sobre Dolibarr 22.0.3 y TCPDF 6.7.5, es de **[@perey2002](https://github.com/perey2002)** (Sergio Pereiro) en la [issue #55](https://github.com/garacil/verifactu/issues/55).
+
 ### Ticket de TPV
 
 - TakePOS (núcleo): el hook `TakeposReceipt()` reconstruye el ticket y coloca el QR en la cabecera, con `getQrImage($object, 120)`.
@@ -137,6 +148,7 @@ Las opciones se editan en el apartado «Código QR» de los ajustes del módulo 
 | `VERIFACTU_QR_SHOW_TEXT_TPV` | Mostrar texto en TPV | No / Sí | `1` | Desactivado si está vacía | Ticket TakePOS y POS externo |
 | `VERIFACTU_QR_TEXT_SIZE` | Tamaño de texto | Campo libre (puntos) | `8` | 8 | PDF (tamaño de fuente) y ODT (fuente GD) |
 | `VERIFACTU_QR_ALL_PAGES` | QR en todas las páginas | No / Sí | No se crea | Solo primera página | PDF |
+| `VERIFACTU_PDF_NORMALIZER` | Herramienta para normalizar PDF | Vacío (busca `gs` o `qpdf`), ruta de un ejecutable, u `off` | Vacío | Búsqueda automática | PDF, solo si la reimportación falla (2.2.4) |
 
 Observaciones que se desprenden del código:
 
@@ -226,6 +238,8 @@ Véase [[Requisitos|Requisitos]].
 **`QR generation failed: ...`.** La biblioteca de QR no ha podido generar la imagen; lo habitual es que falte la extensión GD.
 
 **El PDF se generó antes del envío.** El módulo no regenera el PDF por su cuenta; si la factura se envió después de generar el documento (envío manual o cola de reintentos), vuelve a generar el PDF desde la ficha. Véase [[Plantilla PDF verifactu|Plantilla-PDF-verifactu]].
+
+**El QR está en la ficha pero no en el PDF, y el registro dice `decodeFilterFlateDecode: invalid code`.** El parser de TCPDF no consigue reimportar el documento que ha escrito la plantilla. Corregido en la 2.2.4 (issue #55): se reintenta sobre una copia normalizada y, si no se consigue, se avisa en pantalla en lugar de entregar la factura sin QR. Véase la opción `VERIFACTU_PDF_NORMALIZER`.
 
 **`TypeError` al abrir la ficha de la factura (versiones anteriores a 2.0.0).** `QRGenerator::renderQrCode()` declaraba el parámetro `$outputType` como `int`, pero las constantes `QRCode::OUTPUT_IMAGE_PNG` y `QRCode::OUTPUT_MARKUP_SVG` de chillerlan son cadenas. Con `declare(strict_types=1)`, PHP 8 rechazaba todas las llamadas y rompía la ficha de la factura y la pestaña VeriFactu (el PDF no se veía afectado porque usa `TCPDF::write2DBarcode()`). Se corrigió en la versión 2.0.0 (issue #32) declarando el parámetro como `string`; `tests/IssueFixesTest.php` comprueba el tipo por reflexión.
 

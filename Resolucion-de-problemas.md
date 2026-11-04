@@ -31,6 +31,8 @@ El módulo deja rastro en cuatro sitios. Conviene revisarlos en este orden:
 | «No se pudo leer la cadena VeriFactu…» | [VERIFACTU_CHAIN_READ_FAILED](#verifactu_chain_read_failed) |
 | La AEAT responde que el registro ya existe (3000) | [Duplicados en la AEAT](#duplicados-en-la-aeat-error-3000) |
 | El QR no sale en la ficha, en el PDF o en el ticket | [El QR no aparece](#el-qr-no-aparece) |
+| La AEAT responde 4102 y señala `BaseImponibleOimporteNoSujeto` | [Rechazo 4102](#la-aeat-rechaza-con-4102-y-señala-baseimponibleoimportenosujeto) |
+| Facturas validadas que el listado VeriFactu muestra como borrador | [Estado del listado](#facturas-validadas-que-el-listado-muestra-como-borrador) |
 | Error fatal al generar el informe de pagos | [Informe de pagos](#error-fatal-en-el-informe-de-pagos) |
 | Se ve una clave en mayúsculas en vez de un texto | [Claves de traducción en bruto](#aparece-una-clave-de-traducción-en-lugar-de-un-mensaje) |
 
@@ -276,10 +278,26 @@ El QR se dibuja en la ficha de la factura (`moreHtmlStatus`/`formDolBanner`), en
 1. **La factura tiene que constar como enviada.** `isInvoiceSentToVerifactu()` exige que `verifactu_csv_factura` no esté vacío y que la insignia de estado contenga `attr-status="Enviada"`, es decir, la traducción de `VERIFACTU_STATUS_SEND` en el idioma del usuario actual. Los estados «Pendiente», «Parcial», «Sin Conexión», «Error» y «Enviada (Duplicada)» no muestran QR. Si la factura se envió desde una sesión en otro idioma, la insignia guardada lleva ese otro texto y la comparación falla: repite «Verificar Estado en AEAT» desde el idioma habitual para regenerar la insignia.
 2. **El NIF del obligado debe tener un formato válido.** `QRGenerator` valida el NIF antes de construir la URL: 9 caracteres, letra de control correcta en DNI/NIE y patrón de CIF. Un valor con guiones o espacios en `VERIFACTU_HOLDER_NIF` lanza `Tax ID must be 9 characters` o `Unrecognized tax ID format`; la ficha lo captura y lo escribe en el registro (`ActionsVerifactu::moreHtmlStatus error: …`) sin mostrar nada.
 3. **Extensión GD** cargada y versión del módulo 2.0.0 o posterior (PHP 8 rompía el generador antes).
-4. **En el PDF**, además: que exista la clase `TCPDI` (registro: `Verifactu TCPDI: TCPDI class not found`) y que la posición configurada quepa en la página con 2 mm de margen (`Verifactu TCPDI: QR position out of page bounds with required margins`). Revisa `VERIFACTU_QR_SIZE`, `VERIFACTU_QR_POSITION_X`, `VERIFACTU_QR_POSITION_X_CUSTOM` y `VERIFACTU_QR_POSITION_Y`. Los errores del proceso quedan como `Verifactu afterPDFCreation QR Error:` o `Verifactu TCPDI Error:`.
+4. **En el PDF**, además: que la instalación pueda reimportar documentos (registro: `Verifactu TCPDI: this installation cannot import PDFs, check MAIN_DISABLE_TCPDI`) y que la posición configurada quepa en la página con 2 mm de margen (`Verifactu TCPDI: QR position out of page bounds with required margins`). Revisa `VERIFACTU_QR_SIZE`, `VERIFACTU_QR_POSITION_X`, `VERIFACTU_QR_POSITION_X_CUSTOM` y `VERIFACTU_QR_POSITION_Y`. Los errores del proceso quedan como `Verifactu afterPDFCreation QR Error:` o `Verifactu TCPDI:`. Si el registro dice `TCPDF_PARSER ERROR: decodeFilterFlateDecode: invalid code`, el parser no consigue leer el PDF que ha escrito la plantilla: desde la 2.2.4 se reintenta sobre una copia normalizada con Ghostscript o `qpdf` (opción `VERIFACTU_PDF_NORMALIZER`) y, si no se consigue, aparece un aviso en pantalla en lugar de entregar la factura sin QR. Diagnosticado por **[@perey2002](https://github.com/perey2002)** (Sergio Pereiro) sobre la plantilla Crabe, [issue #55](https://github.com/garacil/verifactu/issues/55).
 5. **En el ticket del TPV**, el texto explicativo depende de `VERIFACTU_QR_SHOW_TEXT_TPV`; el QR en sí solo depende de que la factura conste como enviada.
 
 Más detalle en [[Código QR|Codigo-QR]] y [[Plantilla PDF verifactu|Plantilla-PDF-verifactu]].
+
+## La AEAT rechaza con 4102 y señala `BaseImponibleOimporteNoSujeto`
+
+**Síntoma.** Al enviar una factura creada antes de instalar el módulo: `Error VeriFactu: AEAT communication failed: Codigo[4102].El XML no cumple el esquema. Falta informar campo obligatorio.: BaseImponibleOimporteNoSujeto` ([issue #54](https://github.com/garacil/verifactu/issues/54), reportada por **[@miguelpicher](https://github.com/miguelpicher)**).
+
+**Causa.** Ese campo no es el que falta. `SuministroInformacion.xsd` coloca `CalificacionOperacion` y `OperacionExenta` en un `xs:choice` justo antes, y en cada línea del desglose tiene que viajar una de las dos. Los campos fiscales los rellena el disparador de creación de la factura, de modo que una factura anterior a la instalación del módulo no tiene ninguno: el registro salía sin la elección y el validador señalaba el siguiente campo obligatorio de la secuencia.
+
+**Solución.** Actualizar a la 2.2.4, que resuelve esos valores de la factura, del cliente y de los valores por defecto del módulo por ese orden, y transmite `S1` avisando si no hay nada configurado en ninguno de los tres sitios. Conviene además dejar puestos los **valores por defecto** en la configuración del módulo antes de enviar facturas antiguas, y revisar la pestaña VeriFactu de cada una si su tributación no es la general. Detalle en [[Desglose de impuestos|Desglose-de-impuestos]].
+
+## Facturas validadas que el listado muestra como borrador
+
+**Síntoma.** En el listado de facturas VeriFactu, la columna «Estado» (la de Dolibarr, no la de VeriFactu) solo muestra «Borrador» o «Pagada»: una factura validada y pendiente de cobro aparece como borrador aunque en la base de datos tenga `fk_statut = 1` y `paye = 0` ([issue #53](https://github.com/garacil/verifactu/issues/53), reportada por **[@jose73wrc](https://github.com/jose73wrc)**).
+
+**Causa.** `getLibStatut()` construye la etiqueta a partir de `$this->status` desde Dolibarr 20, mientras que la 19 usa `$this->statut` (`htdocs/core/class/commoninvoice.class.php`). El listado del módulo solo rellenaba la segunda, así que en las versiones nuevas el estado llegaba como 0 —borrador— y únicamente el indicador de cobro distinguía las pagadas.
+
+**Solución.** Actualizar a la 2.2.4: `views/list.facture.php` rellena ambas propiedades y el listado dice lo mismo en la 19 que en la 24. Es un fallo de presentación; el estado almacenado y el envío a la AEAT nunca estuvieron afectados.
 
 ## Error fatal en el informe de pagos
 

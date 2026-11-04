@@ -4,7 +4,7 @@ El bloque `Desglose` del registro de alta describe, por cada combinación de tip
 
 ## Los cuatro parámetros fiscales
 
-`getVerifactuParams()` (`lib/functions/functions.configuration.php`) lee cuatro campos adicionales de la factura. Un valor vacío o `'0'` se considera no configurado.
+`getVerifactuParams()` (`lib/functions/functions.configuration.php`) resuelve cuatro valores. Desde la **2.2.4** los busca, por este orden, en los campos adicionales de la factura, en los del cliente y en los valores por defecto del módulo, y se queda con el primero que esté puesto (`getVerifactuConfiguredValue()`). Un valor vacío o `'0'` se considera no configurado.
 
 | Campo adicional | Lista AEAT | Clave devuelta | Elemento del desglose |
 |---|---|---|---|
@@ -21,6 +21,8 @@ El módulo no infiere estos valores del país del cliente ni del tipo de IVA: la
 
 Después pueden editarse en la pestaña VeriFactu de la factura hasta el envío. Véanse [[Campos adicionales|Campos-adicionales]] y [[Pestaña VeriFactu de la factura|Pestana-VeriFactu-de-la-factura]].
 
+Ese relleno lo hace el disparador de **creación**, así que una factura creada antes de instalar el módulo no tiene ninguno de los cuatro valores. Hasta la 2.2.3 solo se leía la factura, de modo que esas facturas salían con el desglose incompleto y la AEAT las rechazaba con el código **4102** señalando `BaseImponibleOimporteNoSujeto`, que no era el campo que faltaba (véase más abajo). Leyendo también el cliente y los valores por defecto, lo que el administrador tenga configurado sirve igualmente para las facturas antiguas. Lo reportó **[@miguelpicher](https://github.com/miguelpicher)** en la [issue #54](https://github.com/garacil/verifactu/issues/54).
+
 ### Validación previa al envío
 
 Antes de recorrer las líneas, `handleInvoiceCreationOrSubsanation()` (`lib/functions/functions.submission.php`) lanza una excepción, y por tanto aborta el envío, en estos casos:
@@ -32,6 +34,16 @@ Antes de recorrer las líneas, `handleInvoiceCreationOrSubsanation()` (`lib/func
 | Impuesto 02 (IPSI) o 05 (Otros) con clave de régimen | `ERROR: Regime Key must be empty for IPSI and Other taxes according to AEAT specifications. Consult with your tax advisor.` |
 
 La excepción se guarda en `verifactu_error` con el prefijo `Exception:` y el estado pasa a «Error»; si el envío se hizo al validar, la factura vuelve a borrador.
+
+### La calificación y la exención son una elección, no dos campos
+
+`SuministroInformacion.xsd` coloca `CalificacionOperacion` y `OperacionExenta` en un `xs:choice` situado justo antes de `BaseImponibleOimporteNoSujeto`: en cada línea del desglose viaja **una de las dos, nunca las dos ni ninguna**. Si falta la elección, el validador de la AEAT se queda sin esa rama y señala el siguiente campo obligatorio de la secuencia, que es `BaseImponibleOimporteNoSujeto` aunque ese sí se haya informado.
+
+Desde la **2.2.4**:
+
+- Si no hay ni calificación ni exención, se transmite **S1** (sujeta y no exenta), que es con la que nace toda factura creada por el módulo, y se avisa en pantalla (`VERIFACTU_QUALIFICATION_DEFAULTED`) y en el registro, porque es una decisión fiscal y conviene revisarla.
+- Si están configuradas las dos, viaja la exención, que es la más específica, y queda anotado en el registro.
+- `Invoice::createTaxGroup()` no escribe una calificación vacía y `Invoice::validate()` rechaza una línea sin ninguno de los dos términos, o con ambos, antes de salir a la AEAT.
 
 ## Tablas de códigos
 

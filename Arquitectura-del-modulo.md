@@ -1,6 +1,6 @@
 # Arquitectura del módulo
 
-Esta página describe cómo está organizado internamente el módulo VeriFactu para Dolibarr (versión 2.2.2): qué hay en cada carpeta, cómo se carga el código en cada petición, por qué puntos entra Dolibarr en el módulo (hooks, triggers, tarea programada, sustituciones, modelo PDF), cómo se reparten las responsabilidades entre el núcleo de Dolibarr, las funciones del módulo, la biblioteca interna `newfenix` y el servicio SOAP de la AEAT, dónde se guardan los datos y qué convenciones de nombres sigue el código. Es la página de referencia para quien quiera leer o modificar el módulo; las páginas de uso enlazadas al final explican cada comportamiento con más detalle.
+Esta página describe cómo está organizado internamente el módulo VeriFactu para Dolibarr (versión 2.2.4): qué hay en cada carpeta, cómo se carga el código en cada petición, por qué puntos entra Dolibarr en el módulo (hooks, triggers, tarea programada, sustituciones, modelo PDF), cómo se reparten las responsabilidades entre el núcleo de Dolibarr, las funciones del módulo, la biblioteca interna `newfenix` y el servicio SOAP de la AEAT, dónde se guardan los datos y qué convenciones de nombres sigue el código. Es la página de referencia para quien quiera leer o modificar el módulo; las páginas de uso enlazadas al final explican cada comportamiento con más detalle.
 
 ## Capas
 
